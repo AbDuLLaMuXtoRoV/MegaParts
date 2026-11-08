@@ -8,10 +8,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.catalog import compatible_variants, product_variant
+from app.crossref import Match, find_matches, numbers_of
 from app.models import (
     FitReport,
     Product,
-    ReferenceNumber,
     ReservationRequest,
     SupplierOffer,
 )
@@ -44,7 +44,8 @@ def reservation_counts(session: Session, product_ids: list[str]) -> dict[str, in
 
 
 def _related(
-    product: Product, relation: str, shared_number: str | None = None, same_variant: bool = True
+    product: Product, relation: str, shared_number: str | None = None, same_variant: bool = True,
+    match: Match | None = None,
 ):
     offers = active_sorted_offers(product.supplier_offers)
     priced = [offer for offer in offers if offer.price is not None]
@@ -63,6 +64,9 @@ def _related(
         offer_count=len(offers),
         quality=quality_tier(product),
         same_variant=same_variant,
+        match=match.kind if match else None,
+        match_links=match.links if match else 0,
+        match_path=match.path if match else [],
     )
 
 
@@ -90,30 +94,21 @@ def _fit_condition(product: Product, vehicle_ids: set[str] | None):
 def alternatives(
     session: Session, product: Product, vehicle_ids: set[str] | None
 ) -> list[RelatedProductOut]:
-    """Analogs sharing a part number first, then other parts of the same type for the car."""
-    # A seller's own code is not a part number, so it finds no analogs.
-    numbers = {
-        ref.normalized_number: ref.number
-        for ref in product.reference_numbers
-        if ref.type != "SUPPLIER_SKU"
-    }
+    """The same part from other brands or under a newer number (layer 5: the part's numbers,
+    then at most two links), then other parts of the same type for the car."""
     variant = product_variant(product)
     result: list[RelatedProductOut] = []
     seen = {product.id}
-    if numbers:
-        for candidate in _candidates(
-            session,
-            Product.id != product.id,
-            Product.reference_numbers.any(ReferenceNumber.normalized_number.in_(numbers)),
-        ):
-            shared = next(
-                numbers[ref.normalized_number]
-                for ref in candidate.reference_numbers
-                if ref.normalized_number in numbers
-            )
+    # A seller's own code is not a part number, so it finds no analogs.
+    matches = {match.product_id: match for match in find_matches(
+        session, numbers_of(session, product), exclude={product.id}
+    )}
+    if matches:
+        for candidate in _candidates(session, Product.id.in_(matches)):
+            match = matches[candidate.id]
             # Same number in another size or side is a variant, not an analog to choose.
             same_variant = compatible_variants(variant, product_variant(candidate))
-            result.append(_related(candidate, "SAME_NUMBER", shared, same_variant))
+            result.append(_related(candidate, "SAME_NUMBER", match.number, same_variant, match))
             seen.add(candidate.id)
     if product.category_id:
         for candidate in _candidates(
@@ -125,7 +120,7 @@ def alternatives(
             result.append(_related(candidate, "SAME_TYPE"))
     # Parts with offers first, so the buyer sees real choices.
     result.sort(key=lambda item: (
-        item.relation != "SAME_NUMBER", not item.same_variant, item.offer_count == 0
+        item.relation != "SAME_NUMBER", not item.same_variant, item.match_links, item.offer_count == 0
     ))
     return result[:MAX_ALTERNATIVES]
 

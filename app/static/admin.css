@@ -89,6 +89,27 @@ td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: right
 .oem-more { margin-top: 14px; }
 /* Tables of words (requests, reports) read better left-aligned. */
 .text-table th, .text-table td { text-align: left; vertical-align: top; }
+/* Cross-reference and part-name pages. */
+.admin-grid.is-two { grid-template-columns: repeat(2, 1fr); }
+.link-form { grid-template-columns: 1fr 1fr; }
+.link-form button { grid-column: 1 / -1; justify-self: start; }
+.xref-steps { display: grid; gap: 4px; font-size: 13px; }
+.xref-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fix-button.is-small { padding: 1px 6px; font-size: 11px; }
+.fix-button.is-danger:hover { color: white; background: var(--red); }
+.names-table td { min-width: 9rem; }
+.names-fields { display: grid; grid-template-columns: repeat(2, minmax(12rem, 1fr)); gap: 8px 10px; }
+.names-fields label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.names-fields input, .names-word input { box-sizing: border-box; height: 34px; min-width: 0; padding: 0 8px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 3px; font-size: 14px; }
+.names-fields input { width: 100%; }
+.names-seller { display: grid; gap: 3px; color: var(--muted); font-family: var(--mono, monospace); font-size: 12px; }
+.names-words { display: grid; gap: 6px; }
+.names-word { display: flex; gap: 6px; }
+.names-word input { width: 8rem; }
+.names-remove { padding: 0 2px; border: 0; background: none; color: var(--muted); font-weight: 800; cursor: pointer; }
+.names-remove:hover { color: var(--red); }
+.names-review { display: grid; gap: 6px; justify-items: start; font-size: 13px; }
+.names-table tr.is-unreviewed td:first-child { box-shadow: inset 3px 0 0 #e8b04a; }
 @media (max-width: 900px) { .metrics, .admin-grid, .needs-work { grid-template-columns: 1fr 1fr; } .admin-heading { align-items: start; flex-direction: column; } }
 @media (max-width: 760px) { .alias-form, .oem-filters { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .admin-main { width: calc(100% - 24px); padding-top: 28px; } .metrics, .admin-grid, .needs-work { grid-template-columns: 1fr; } .filters { justify-content: flex-start; } }

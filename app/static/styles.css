@@ -242,8 +242,29 @@ a.topbar-button { text-decoration: none; }
 .view-home .car-panel .car-chip-pick { color: var(--white); }
 .view-home .car-panel .chip-remove { background: rgba(255, 255, 255, .1); color: var(--white); }
 .view-home .vin-status { color: rgba(229, 233, 239, .68); }
-.view-home .vin-status.is-ok { color: #7ee2b8; }
+.view-home .vin-status.is-ok .vin-line:first-child { color: #7ee2b8; }
 .view-home .vin-status.is-error { color: #ffb4b8; }
+.view-home .vin-line.is-warn { color: #f5c86a; }
+.view-home .car-panel .vin-help summary { color: #ffb4b8; }
+.view-home .car-panel .vin-help summary::before { background: rgba(255, 180, 184, .16); }
+.view-home .car-panel .vin-place { border-color: rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); }
+.view-home .car-panel .vin-picture svg { stroke: #d6dce5; }
+.view-home .car-panel .vin-picture .vin-glass { fill: rgba(150, 185, 245, .16); }
+.view-home .car-panel .vin-picture text { fill: #ffb4b8; }
+.view-home .car-panel .vin-place figcaption { color: rgba(229, 233, 239, .78); }
+.view-home .car-panel .vin-car { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: var(--white); }
+.view-home .car-panel .vin-car-title span, .view-home .car-panel .vin-car-unknown { color: rgba(229, 233, 239, .8); }
+.view-home .car-panel .vin-car-facts span { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .08); color: #e6eaf0; }
+.view-home .car-panel .vin-car-source, .view-home .car-panel .vin-car-note { color: rgba(229, 233, 239, .65); }
+.view-home .car-panel .vin-car-done { color: #7ee2b8; }
+.view-home .car-panel .vin-car-error { color: #ffb4b8; }
+.view-home .car-panel .vin-car-other summary { color: #ffb4b8; }
+.view-home .car-panel .vin-car .secondary-button { border-color: rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .1); color: var(--white); box-shadow: none; }
+.view-home .car-panel .vin-car .car-tile { border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: var(--white); box-shadow: none; }
+.view-home .car-panel .vin-car-form .field > input { border-color: rgba(255, 255, 255, .16); background-color: rgba(255, 255, 255, .08); color: var(--white); }
+.view-home .car-panel .vin-build { border-top-color: rgba(255, 255, 255, .14); }
+.view-home .car-panel .vin-build-title, .view-home .car-panel .vin-build-hint, .view-home .car-panel .vin-build dt { color: rgba(229, 233, 239, .65); }
+.view-home .car-panel .vin-build-options summary { color: #ffb4b8; }
 
 /* Other pages: one slim toolbar, the car folded into a button that opens a panel. */
 body:not(.view-home) .hero { padding: .9rem 1rem; }
@@ -404,6 +425,9 @@ body:not(.view-home) .value-strip { display: none; }
 .result-card:hover { border-color: var(--line); box-shadow: var(--shadow); transform: translateY(-2px); }
 .result-type { margin: 0; color: var(--red-dark); font-size: .88rem; font-weight: 750; letter-spacing: .01em; }
 .result-name { margin: .2rem 0 .45rem; font-size: 1.28rem; line-height: 1.25; letter-spacing: -.02em; }
+/* The Russian name under the Uzbek one (layer 6). */
+.name-ru { margin: -.3rem 0 .45rem; color: var(--muted); font-size: .95rem; line-height: 1.3; }
+.detail-head .name-ru { margin: .3rem 0 0; font-size: 1.05rem; }
 .result-brand { margin: 0 0 .25rem; color: var(--ink-soft); font-size: .98rem; }
 .result-bottom { margin-top: auto; padding-top: 1rem; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
 .result-card .fit-verdict { margin: .35rem 0 1rem; }
@@ -480,10 +504,68 @@ body:not(.view-home) .value-strip { display: none; }
 .car-tile { min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-size: 1rem; font-weight: 700; box-shadow: var(--shadow-xs); transition: border-color .15s, background-color .15s; }
 .car-tile:hover { border-color: #a9b1be; background: var(--surface-2); }
 .vin-row { margin-top: .9rem; display: grid; grid-template-columns: minmax(0, 22rem) 1fr; align-items: end; gap: .3rem 1rem; }
-.vin-row input { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.vin-status { margin: 0 0 .7rem; color: var(--muted); font-size: .95rem; }
-.vin-status.is-ok { color: var(--green); font-weight: 650; }
-.vin-status.is-error { color: var(--red-dark); font-weight: 650; }
+.vin-row input, .vin-box input { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.vin-row .vin-status { margin-bottom: .7rem; }
+.vin-row .vin-help, .vin-row .vin-car { grid-column: 1 / -1; }
+/* The car behind the VIN: name, facts, where it came from, and "Is this your car?". */
+.vin-car { padding: .9rem 1rem; display: grid; gap: .55rem; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--surface-2); color: var(--ink); }
+.vin-car p { margin: 0; }
+.vin-car-title { font-size: 1.15rem; line-height: 1.3; letter-spacing: -.01em; }
+.vin-car-title span { color: var(--ink-soft); font-weight: 500; }
+.vin-car-facts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.vin-car-facts span { padding: .2rem .6rem; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--white); font-size: .88rem; font-weight: 600; }
+.vin-car-source, .vin-car-note { color: var(--muted); font-size: .9rem; }
+.vin-car-done { color: var(--green); font-weight: 700; }
+.vin-car-error { color: var(--red-dark); font-weight: 650; }
+.vin-car-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.vin-car-actions .primary-button, .vin-car-actions .secondary-button { min-height: 2.6rem; padding: .3rem 1rem; }
+.vin-car-question { flex-basis: 100%; font-weight: 750; }
+.vin-car-unknown { color: var(--ink-soft); font-size: .95rem; }
+.vin-car-choices { display: flex; flex-wrap: wrap; gap: .4rem; }
+.vin-car-other summary { color: var(--red-dark); font-size: .92rem; font-weight: 700; cursor: pointer; }
+.vin-car-other[open] summary { margin-bottom: .6rem; }
+.vin-car-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.vin-car-form .field { flex: 1 1 10rem; min-width: 0; }
+.vin-car-form .vin-car-actions { flex-basis: 100%; }
+.vin-car-form .field > input { min-height: 2.9rem; font-family: inherit; letter-spacing: normal; text-transform: none; }
+.vin-car-form .picker-button { min-height: 2.9rem; }
+/* The exact build (layer 3): codes and dates from the maker's catalogue, or the button to ask. */
+.vin-build { padding-top: .7rem; display: grid; gap: .45rem; border-top: 1px solid var(--line-soft); }
+.vin-build-title { font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.vin-build-name { font-weight: 650; overflow-wrap: anywhere; }
+.vin-build-facts, .vin-build-options dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem 1rem; font-size: .92rem; }
+.vin-build-facts dt, .vin-build-options dt { color: var(--muted); }
+.vin-build-facts dd, .vin-build-options dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.vin-build-options summary { color: var(--red-dark); font-size: .92rem; font-weight: 700; cursor: pointer; }
+.vin-build-options[open] summary { margin-bottom: .5rem; }
+.vin-build-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.vin-build-ask .secondary-button { min-height: 2.6rem; padding: .3rem 1rem; }
+.vin-build-hint { color: var(--muted); font-size: .88rem; }
+/* VIN check: one line per finding, then where to find the VIN. */
+.vin-box { display: grid; gap: .3rem; }
+.vin-status { margin: .1rem 0 0; display: grid; gap: .15rem; color: var(--muted); font-size: .95rem; }
+.vin-status.is-ok .vin-line:first-child { color: var(--green); font-weight: 650; }
+.vin-status.is-error { color: var(--red-dark); }
+.vin-line.is-title { font-weight: 750; }
+.vin-line.is-warn { color: var(--amber); font-weight: 600; }
+.vin-line.is-note { font-size: .88rem; }
+.vin-help summary { display: inline-flex; align-items: center; gap: .45rem; color: var(--red-dark); font-size: .92rem; font-weight: 700; cursor: pointer; list-style: none; }
+.vin-help summary::-webkit-details-marker { display: none; }
+.vin-help summary::before { content: "?"; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--red-soft); font-size: .78rem; font-weight: 800; }
+.vin-places { margin-top: .6rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.vin-place { margin: 0; padding: .65rem; display: grid; align-content: start; gap: .4rem; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--white); }
+/* Stacked, picture beside its caption, wherever the space is narrow (phones, the sellers panel). */
+.vin-help { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .vin-places { grid-template-columns: minmax(0, 1fr); }
+  .vin-place { grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+}
+.vin-picture svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vin-picture .vin-glass { fill: #eef3fc; }
+.vin-picture .vin-spot { fill: rgba(226, 34, 42, .14); stroke: var(--red); stroke-width: 2; }
+.vin-picture .vin-dots { stroke: var(--red); stroke-dasharray: 1.5 3; }
+.vin-picture text { fill: var(--red-dark); stroke: none; font: 700 7px var(--mono); }
+.vin-place figcaption { color: var(--ink-soft); font-size: .84rem; line-height: 1.35; }
 
 /* ---------- Fit verdict ---------- */
 .fit-verdict { margin: 0 0 1.1rem; padding: .85rem 1rem; display: flex; gap: .75rem; align-items: flex-start; border: 1px solid transparent; border-radius: 14px; }
@@ -517,6 +599,11 @@ body:not(.view-home) .value-strip { display: none; }
 .related-item { padding: .85rem 1rem; display: grid; gap: .2rem; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--white); color: var(--ink); text-align: left; box-shadow: var(--shadow-xs); transition: border-color .2s, box-shadow .2s, transform .2s var(--ease); }
 .related-item:hover { border-color: var(--line); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
 .related-type { color: var(--red-dark); font-size: .85rem; font-weight: 750; }
+/* Layer 5 match labels: Original, Original newer number, Equivalent (brand). */
+.related-match { justify-self: start; padding: .1rem .55rem; border-radius: 999px; background: var(--blue-soft); color: var(--blue-ink); font-size: .78rem; font-weight: 750; }
+.related-match.is-original, .related-match.is-newer { background: var(--green-soft); color: var(--green); }
+.meta-chip.is-match { border-color: #cfdcf3; background: var(--blue-soft); }
+.meta-chip.is-match strong { color: var(--blue-ink); }
 .related-name { font-size: 1.02rem; line-height: 1.3; }
 .related-meta { color: var(--muted); font-size: .9rem; }
 .fit-feedback { margin-top: 2rem; padding: 1.15rem 1.3rem; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--surface-2); }

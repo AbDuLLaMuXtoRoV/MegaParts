@@ -155,6 +155,7 @@ def _fingerprint(session: Session) -> tuple:
         select(func.count(Vehicle.id)).scalar_subquery(),
         select(func.count(Brand.id)).scalar_subquery(),
         select(func.count(Category.id)).scalar_subquery(),
+        select(func.max(Category.names_updated_at)).scalar_subquery(),
     ]
     return tuple(session.execute(select(*counts)).one())
 
@@ -199,10 +200,11 @@ def _build_vocabulary(session: Session) -> SearchVocabulary:
     categories = {category.id: category for category in session.scalars(select(Category))}
     category_texts: dict[str, str] = {}
     for category in categories.values():
-        own = [category.name_uz, category.name_ru, category.name_en]
+        # All four names (layer 6): Uzbek typed in Cyrillic finds the type directly.
+        own = [category.name_uz, category.name_uz_cyrl, category.name_ru, category.name_en]
         counts.update(_words(" ".join(filter(None, own))))
         parent = categories.get(category.parent_id)
-        group = [parent.name_uz, parent.name_ru, parent.name_en] if parent else []
+        group = [parent.name_uz, parent.name_uz_cyrl, parent.name_ru, parent.name_en] if parent else []
         category_texts[category.id] = normalize_text(" ".join(filter(None, own + group)))
     catalog_spellings: dict[str, str] = {}
     for word, _count in counts.most_common():

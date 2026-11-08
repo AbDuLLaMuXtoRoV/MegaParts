@@ -1,0 +1,10 @@
+code,make,manufacturer,country,vehicle_type,source,note
+XWB,"Chevrolet, Daewoo, Ravon",UzAuto Motors (GM Uzbekistan),UZ,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LVV,Chery,Chery Automobile,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LFV,Volkswagen,FAW-Volkswagen,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LSV,Volkswagen,SAIC Volkswagen,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LGW,"Haval, Great Wall",Great Wall Motor,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LS5,Changan,Chongqing Changan Automobile,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+LRW,Tesla,Tesla (Gigafactory Shanghai),CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+XTA,Lada,AvtoVAZ,RU,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+X96,GAZ,GAZ Group,RU,Truck,MANUAL,Not in vPIC. Confirm against real VINs.

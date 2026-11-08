@@ -49,6 +49,47 @@ def uzbek_latin(text: str) -> str:
     return text.translate(_UZBEK_LATIN)
 
 
+# Uzbek Latin → Cyrillic, the fourth name of each part type (layer 6). Machine-made, so a native
+# speaker reviews it: Russian loanwords keep their Russian spelling in Cyrillic (фильтр, руль).
+_CYRILLIC_PAIRS = {"o‘": "ў", "g‘": "ғ", "sh": "ш", "ch": "ч", "yo": "ё", "yu": "ю", "ya": "я", "ye": "е"}
+_CYRILLIC_LETTERS = str.maketrans({
+    "a": "а", "b": "б", "c": "ц", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ", "i": "и", "j": "ж",
+    "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "q": "қ", "r": "р", "s": "с", "t": "т",
+    "u": "у", "v": "в", "w": "в", "x": "х", "y": "й", "z": "з", "‘": "ъ",
+})
+_LATIN_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'`ʻʼ‘’]*")
+
+
+def _cyrillic_word(word: str) -> str:
+    # Codes and abbreviations stay as they are: ABS, STD, M274, 2.0.
+    if any(char.isdigit() for char in word) or (len(word) > 1 and word.isupper() and word.isascii()):
+        return word
+    lower = re.sub(r"['`ʻʼ’]", "‘", word.lower())
+    letters: list[str] = []
+    index = 0
+    while index < len(lower):
+        pair = lower[index:index + 2]
+        if index == 0 and lower[0] == "e":
+            letters.append("э")  # elektr → электр
+            index += 1
+        elif index == 0 and pair == "ts":
+            letters.append("ц")  # tsilindr → цилиндр
+            index += 2
+        elif pair in _CYRILLIC_PAIRS:
+            letters.append(_CYRILLIC_PAIRS[pair])
+            index += 2
+        else:
+            letters.append(lower[index].translate(_CYRILLIC_LETTERS))
+            index += 1
+    result = "".join(letters).rstrip("ъ")
+    return result[:1].upper() + result[1:] if word[:1].isupper() else result
+
+
+def uzbek_cyrillic(text: str | None) -> str:
+    """"Yoqilg‘i filtri" → "Ёқилғи филтри"; digits, codes and other scripts stay."""
+    return _LATIN_WORD.sub(lambda match: _cyrillic_word(match.group()), text or "")
+
+
 def normalize_code(value: object | None) -> str:
     return _NON_ALNUM.sub("", _base(value))
 

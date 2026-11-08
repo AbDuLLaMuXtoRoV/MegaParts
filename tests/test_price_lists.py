@@ -1,6 +1,6 @@
 """Sellers' own price lists: reading slang names, any layout, and buying across sellers."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 
 import pytest
@@ -31,7 +31,8 @@ from app.product_context import alternatives
 from app.search import search_products
 from tests.conftest import admin_login
 
-RECEIVED = datetime(2026, 10, 22, tzinfo=UTC)
+# A day ago: priced lists hide after 14 days, so a fixed date would expire.
+RECEIVED = datetime.now(UTC) - timedelta(days=1)
 
 
 def workbook(rows: list[list]) -> bytes:

@@ -1,8 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from app.vin import accepted_vin
 
 
 class ReferenceOut(BaseModel):
@@ -130,6 +132,10 @@ class ProductSearchResult(BaseModel):
     result_group: Literal["EXACT", "COMPATIBLE", "RELATED"] = "RELATED"
     # Reservations in the last 90 days, for the "often reserved" badge.
     reservation_count: int = 0
+    # A part the typed number reaches only through a link (layer 5): ORIGINAL, NEWER or
+    # EQUIVALENT, and the numbers along the way (the typed one first).
+    match: str | None = None
+    match_path: list[str] = []
 
 
 class BrandFacetOut(BaseModel):
@@ -188,6 +194,11 @@ class RelatedProductOut(BaseModel):
     quality: str | None = None
     # False for the same number in another size or side (STD and 0.25 pistons).
     same_variant: bool = True
+    # Layer 5 (app/crossref.py), for SAME_NUMBER: ORIGINAL, NEWER (original, newer number) or
+    # EQUIVALENT; links followed (0 = the same number), and the numbers along the way.
+    match: str | None = None
+    match_links: int = 0
+    match_path: list[str] = []
 
 
 class FitReportSummary(BaseModel):
@@ -297,7 +308,8 @@ class SearchActionCreate(BaseModel):
     supplier_offer_id: int | None = None
 
 
-VIN_PATTERN = r"^[A-HJ-NPR-Z0-9]{17}$"  # 17 characters; I, O and Q are never used
+# Cleaned (no spaces or dashes, O and I read as 0 and 1) and checked as in app/vin.py.
+VinText = Annotated[str | None, AfterValidator(accepted_vin)]
 
 
 class ReservationCreate(BaseModel):
@@ -310,7 +322,7 @@ class ReservationCreate(BaseModel):
     phone: str | None = Field(default=None, max_length=50)
     vehicle_id: str | None = Field(default=None, max_length=64)
     vehicle_label: str | None = Field(default=None, max_length=300)
-    vin: str | None = Field(default=None, pattern=VIN_PATTERN)
+    vin: VinText = Field(default=None, max_length=60)
     note: str | None = Field(default=None, max_length=1000)
 
 
@@ -364,7 +376,7 @@ class PartRequestCreate(BaseModel):
     contact: str = Field(min_length=3, max_length=200)
     vehicle_id: str | None = Field(default=None, max_length=64)
     vehicle_label: str | None = Field(default=None, max_length=300)
-    vin: str | None = Field(default=None, pattern=VIN_PATTERN)
+    vin: VinText = Field(default=None, max_length=60)
     note: str | None = Field(default=None, max_length=1000)
 
 
@@ -618,7 +630,7 @@ class BasketCreate(BaseModel):
     phone: str | None = Field(default=None, max_length=50)
     vehicle_id: str | None = Field(default=None, max_length=64)
     vehicle_label: str | None = Field(default=None, max_length=300)
-    vin: str | None = Field(default=None, pattern=VIN_PATTERN)
+    vin: VinText = Field(default=None, max_length=60)
     note: str | None = Field(default=None, max_length=1000)
     search_event_id: int | None = None
 

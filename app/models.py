@@ -57,6 +57,13 @@ class Category(Base):
     name_uz: Mapped[str] = mapped_column(String(300))
     name_ru: Mapped[str | None] = mapped_column(String(300))
     name_en: Mapped[str | None] = mapped_column(String(300))
+    # Layer 6: the fourth name, Uzbek in Cyrillic script (machine-made until reviewed).
+    name_uz_cyrl: Mapped[str | None] = mapped_column(String(300))
+    # When a native speaker checked all four names; empty = not reviewed yet.
+    names_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    names_reviewed_by: Mapped[str | None] = mapped_column(String(100))
+    # Any name edit, so search picks up the new names.
+    names_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_leaf: Mapped[bool] = mapped_column(Boolean, default=True)
     tecdoc_generic_article_id: Mapped[str | None] = mapped_column(String(64))
     pcdb_part_type_id: Mapped[str | None] = mapped_column(String(64))
@@ -605,6 +612,245 @@ class OemSuggestion(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     product: Mapped[Product] = relationship()
+
+
+class ManufacturerCode(Base):
+    """A VIN's first three characters (WMI): who made the car and where (app/vin.py)."""
+
+    __tablename__ = "wmi"
+
+    # 3 characters, or 6 for small makers (a code ending in 9 plus VIN positions 12–14).
+    code: Mapped[str] = mapped_column(String(6), primary_key=True)
+    make: Mapped[str | None] = mapped_column(String(120))
+    manufacturer: Mapped[str | None] = mapped_column(String(200))
+    country: Mapped[str | None] = mapped_column(String(2))
+    vehicle_type: Mapped[str | None] = mapped_column(String(120))
+    # VPIC (NHTSA's list) or MANUAL (codes vPIC lacks, to confirm against real VINs).
+    source: Mapped[str] = mapped_column(String(20), default="VPIC")
+    note: Mapped[str | None] = mapped_column(Text)
+
+
+class VinLookup(Base):
+    """Every VIN a customer entered, valid or not: what people mistype, which makers we lack."""
+
+    __tablename__ = "vin_lookups"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    session_id: Mapped[str | None] = mapped_column(String(100), index=True)
+    # Where it was typed: car, reservation, basket, request.
+    source: Mapped[str | None] = mapped_column(String(30))
+    raw_input: Mapped[str] = mapped_column(String(60))
+    vin: Mapped[str | None] = mapped_column(String(17), index=True)
+    valid: Mapped[bool] = mapped_column(Boolean, index=True)
+    # EMPTY, LENGTH, CHARACTERS or CHECK_DIGIT when not valid.
+    problem: Mapped[str | None] = mapped_column(String(20))
+    check_digit: Mapped[str | None] = mapped_column(String(10))
+    wmi: Mapped[str | None] = mapped_column(String(6), index=True)
+    make: Mapped[str | None] = mapped_column(String(120))
+    country: Mapped[str | None] = mapped_column(String(2))
+    model_year: Mapped[int | None] = mapped_column(Integer)
+    # Layer 2: how the car was found (CACHE, VPIC, PATTERN or NONE) and its model.
+    decoded_by: Mapped[str | None] = mapped_column(String(20), index=True)
+    model: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
+class VinCar(Base):
+    """The car behind one VIN, kept for good (the plan's vin_cache): what vPIC said, what the
+    customer told us and, later, what a paid lookup returned (app/vin_cars.py)."""
+
+    __tablename__ = "vin_cache"
+
+    vin: Mapped[str] = mapped_column(String(17), primary_key=True)
+    # VPIC, CUSTOMER, PAID: who gave the model below. Empty while no source knows it.
+    source: Mapped[str | None] = mapped_column(String(20))
+    make: Mapped[str | None] = mapped_column(String(120))
+    model: Mapped[str | None] = mapped_column(String(200))
+    model_year: Mapped[int | None] = mapped_column(Integer)
+    trim: Mapped[str | None] = mapped_column(String(200))
+    body: Mapped[str | None] = mapped_column(String(30))
+    engine_l: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    cylinders: Mapped[int | None] = mapped_column(Integer)
+    fuel: Mapped[str | None] = mapped_column(String(30))
+    drive: Mapped[str | None] = mapped_column(String(30))
+    transmission: Mapped[str | None] = mapped_column(String(30))
+    plant_country: Mapped[str | None] = mapped_column(String(2))
+    vehicle_id: Mapped[str | None] = mapped_column(ForeignKey("vehicles.id", ondelete="SET NULL"))
+    # vPIC was asked once; its answer is kept even when it knew only the make.
+    vpic_checked: Mapped[bool] = mapped_column(Boolean, default=False)
+    vpic_raw: Mapped[dict | None] = mapped_column(JSON)
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class VdsPattern(Base):
+    """VIN positions 1–8 plus 10 → model and engine, learned from customers and paid lookups.
+    One source is LIKELY, two or more agreeing are CONFIRMED."""
+
+    __tablename__ = "vds_patterns"
+    __table_args__ = (UniqueConstraint("key", "make", "model", name="uq_vds_patterns_key_car"),)
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String(9), index=True)
+    make: Mapped[str] = mapped_column(String(120))
+    model: Mapped[str] = mapped_column(String(200))
+    trim: Mapped[str | None] = mapped_column(String(200))
+    body: Mapped[str | None] = mapped_column(String(30))
+    engine_l: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    fuel: Mapped[str | None] = mapped_column(String(30))
+    year_from: Mapped[int | None] = mapped_column(Integer)
+    year_to: Mapped[int | None] = mapped_column(Integer)
+    vehicle_id: Mapped[str | None] = mapped_column(ForeignKey("vehicles.id", ondelete="SET NULL"))
+    votes: Mapped[int] = mapped_column(Integer, default=0)
+    # Where the votes came from: CUSTOMER, MANUAL, PAID.
+    sources: Mapped[str | None] = mapped_column(String(100))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class VinFeedback(Base):
+    """A customer's answer to "Is this your car?", and the car they chose when it was not."""
+
+    __tablename__ = "vin_feedback"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    vin: Mapped[str] = mapped_column(String(17), index=True)
+    pattern_key: Mapped[str] = mapped_column(String(9), index=True)
+    session_id: Mapped[str | None] = mapped_column(String(100), index=True)
+    # What the site showed: its source (VPIC, PATTERN, CUSTOMER or NONE) and the car.
+    shown_source: Mapped[str | None] = mapped_column(String(20))
+    shown_car: Mapped[str | None] = mapped_column(String(300))
+    correct: Mapped[bool | None] = mapped_column(Boolean)
+    make: Mapped[str | None] = mapped_column(String(120))
+    model: Mapped[str | None] = mapped_column(String(200))
+    model_year: Mapped[int | None] = mapped_column(Integer)
+    vehicle_id: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
+class VinBuild(Base):
+    """The exact build of one VIN from the paid provider (17vin), kept for good so each car is
+    paid for once (layer 3, app/vin_paid.py). A VIN the provider doesn't know is kept too, and
+    asked again only after a month."""
+
+    __tablename__ = "vin_builds"
+
+    vin: Mapped[str] = mapped_column(String(17), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(20), default="17VIN")
+    # FOUND, NO_DATA (the provider has nothing on this VIN) or UNSUPPORTED (nor on its brand).
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    exact: Mapped[bool] = mapped_column(Boolean, default=False)
+    # The provider's catalogue for this car; layer 4 asks for parts with it.
+    epc: Mapped[str | None] = mapped_column(String(60))
+    epc_id: Mapped[str | None] = mapped_column(String(60))
+    make: Mapped[str | None] = mapped_column(String(120))
+    model: Mapped[str | None] = mapped_column(String(200))
+    model_year: Mapped[int | None] = mapped_column(Integer)
+    trim: Mapped[str | None] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(String(500))
+    body: Mapped[str | None] = mapped_column(String(30))
+    engine_code: Mapped[str | None] = mapped_column(String(60))
+    engine_l: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    fuel: Mapped[str | None] = mapped_column(String(30))
+    drive: Mapped[str | None] = mapped_column(String(30))
+    transmission: Mapped[str | None] = mapped_column(String(30))
+    transmission_text: Mapped[str | None] = mapped_column(String(200))
+    transmission_code: Mapped[str | None] = mapped_column(String(60))
+    chassis_code: Mapped[str | None] = mapped_column(String(60))
+    model_code: Mapped[str | None] = mapped_column(String(100))
+    # YYYYMM, for the brands that give it.
+    build_date: Mapped[str | None] = mapped_column(String(8))
+    # The maker's own option list: [{"name", "value", "major"}].
+    options: Mapped[list | None] = mapped_column(JSON)
+    raw: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class VinPaidCall(Base):
+    """Every call to the paid provider: what it cost, and the daily limits."""
+
+    __tablename__ = "vin_paid_calls"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    vin: Mapped[str | None] = mapped_column(String(17), index=True)
+    session_id: Mapped[str | None] = mapped_column(String(100), index=True)
+    provider: Mapped[str] = mapped_column(String(20), default="17VIN")
+    # The provider's API number: 3001 is the VIN decoder.
+    endpoint: Mapped[str] = mapped_column(String(10))
+    # The provider's status code; empty when it couldn't be reached.
+    code: Mapped[int | None] = mapped_column(Integer)
+    # FOUND, NO_DATA, UNSUPPORTED, ACCOUNT (login or balance problem), ERROR, OFFLINE.
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
+class CrossRef(Base):
+    """A link between two part numbers (layer 5, app/crossref.py). Brand and number go together:
+    the same number can be two different parts at two brands. An empty brand (most carmaker
+    numbers) matches any brand.
+
+    Holds links from staff, uploaded cross lists and (later) 17vin, and staff decisions on two
+    numbers a seller listed on one part (source SELLER): VERIFIED makes them a link, REJECTED
+    stops them being suggested again."""
+
+    __tablename__ = "cross_refs"
+    __table_args__ = (
+        UniqueConstraint(
+            "norm_a", "brand_a_key", "norm_b", "brand_b_key", "link_type", name="uq_cross_refs_link"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    brand_a: Mapped[str | None] = mapped_column(String(120))
+    brand_a_key: Mapped[str] = mapped_column(String(120), default="")
+    number_a: Mapped[str] = mapped_column(String(200))
+    norm_a: Mapped[str] = mapped_column(String(200), index=True)
+    brand_b: Mapped[str | None] = mapped_column(String(120))
+    brand_b_key: Mapped[str] = mapped_column(String(120), default="")
+    number_b: Mapped[str] = mapped_column(String(200))
+    norm_b: Mapped[str] = mapped_column(String(200), index=True)
+    # EQUIVALENT (same part, both ways) or REPLACEMENT (a is replaced by the newer b).
+    link_type: Mapped[str] = mapped_column(String(20))
+    # SELLER, FILE (an uploaded cross list), MANUAL, SUPERSESSION; later 17VIN, TECDOC.
+    source: Mapped[str] = mapped_column(String(20))
+    supplier_id: Mapped[int | None] = mapped_column(ForeignKey("suppliers.id", ondelete="SET NULL"))
+    # ACTIVE, VERIFIED (staff checked it) or REJECTED (never followed).
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", index=True)
+    note: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MatchCheck(Base):
+    """Staff checked one match: does this number lead to this part? A WRONG one is not shown
+    again (layer 5's spot checks)."""
+
+    __tablename__ = "cross_ref_checks"
+    __table_args__ = (UniqueConstraint("norm", "product_id", name="uq_cross_ref_checks_match"),)
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    number: Mapped[str] = mapped_column(String(200))
+    norm: Mapped[str] = mapped_column(String(200), index=True)
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
+    # ORIGINAL, NEWER or EQUIVALENT, and how many links led there, as shown when checked.
+    kind: Mapped[str | None] = mapped_column(String(20))
+    links: Mapped[int] = mapped_column(Integer, default=0)
+    verdict: Mapped[str] = mapped_column(String(10))
+    checked_by: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class FitReport(Base):

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cross-reference · MegaParts</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/catalog.css">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MEGAPARTS</span></a>
+    <nav class="admin-nav" aria-label="Admin"><a href="/admin/catalog">My catalog</a><a href="/admin/search-analytics">Analytics</a><a href="/admin/suppliers">Imports</a><a href="/admin/requests">Requests</a><a href="/admin/oem">OEM codes</a><a href="/admin/crossref" aria-current="page">Cross-ref</a><a href="/admin/part-names">Part names</a><a href="/admin/vin">VIN</a></nav>
+    <div class="topbar-actions"><button type="button" class="logout-button" data-logout>Log out</button></div>
+  </header>
+  <main class="admin-shell">
+    <h1>Cross-reference</h1>
+    <p class="panel-copy">One part is sold under many numbers: the carmaker's OEM number, a newer OEM number, and each aftermarket brand's own article. Customers see the same part from every seller who has it, labelled <strong>Original</strong>, <strong>Original, newer number</strong> or <strong>Equivalent (brand)</strong>. The site follows at most two links, because longer chains drift to parts that don't fit. Links come from cross lists you upload, links you add, and pairs of numbers a seller listed on one part once you confirm them below. Sellers' pairs are not followed on their own: they are often a left and a right part, or intake and exhaust valves.</p>
+    <p id="xref-error" class="error" hidden></p>
+
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">Numbers several parts share</span><strong id="metric-shared" class="metric-value">—</strong></div>
+      <div class="metric"><span class="metric-label">Links added by staff or files</span><strong id="metric-links" class="metric-value">—</strong></div>
+      <div class="metric"><span class="metric-label">Matches spot-checked</span><strong id="metric-checks" class="metric-value">—</strong></div>
+    </div>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Look up</p><h2>What customers get for a number</h2></div></div>
+      <form id="lookup-form" class="alias-form oem-filters">
+        <label>Part number<input name="number" maxlength="200" required placeholder="96273708"></label>
+        <label>Brand (optional)<input name="brand" maxlength="120" placeholder="Only for an aftermarket number"></label>
+        <button>Look up</button>
+      </form>
+      <p id="lookup-status" class="alias-status" role="status"></p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Shown as</th><th>Part</th><th>Its number</th><th>How it was reached</th><th>Sellers</th><th>Right?</th></tr></thead>
+        <tbody id="lookup-rows"></tbody>
+      </table></div>
+      <p id="lookup-wrong" class="panel-copy" hidden></p>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Seller pairs</p><h2>Two numbers on one seller's part: the same part?</h2></div><span id="pair-count" class="count"></span></div>
+      <p class="panel-copy">"Same part" makes them a link, so a customer looking for either number also sees parts carrying the other. "Different parts" stops the pair being suggested again. Compare the parts that carry each number alone. <strong>Consecutive numbers</strong> (…84 and …85) are usually a left and a right part: check the side before confirming.</p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Numbers</th><th>Listed together on</th><th>Parts with only the first</th><th>Parts with only the second</th><th></th></tr></thead>
+        <tbody id="pair-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Spot check</p><h2>Is each match the same part?</h2></div><span id="check-count" class="count"></span></div>
+      <p class="panel-copy">The plan asks for 200 matches checked by someone who knows the parts. Check each one in a catalogue: "Right" keeps it, "Wrong" stops the part being offered for that number.</p>
+      <button type="button" id="sample-button" class="fix-button">Show 5 unchecked matches</button>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Number</th><th>Shown as</th><th>Part</th><th>Its number</th><th>How it was reached</th><th>Sellers</th><th>Right?</th></tr></thead>
+        <tbody id="sample-rows"></tbody>
+      </table></div>
+    </section>
+
+    <div class="admin-grid is-two">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Add</p><h2>A link by hand</h2></div></div>
+        <form id="link-form" class="alias-form link-form">
+          <label>Brand A<input name="brand_a" maxlength="120" placeholder="Empty for a carmaker number"></label>
+          <label>Number A<input name="number_a" maxlength="200" required></label>
+          <label>Brand B<input name="brand_b" maxlength="120" placeholder="BOSCH"></label>
+          <label>Number B<input name="number_b" maxlength="200" required></label>
+          <label>Link<select name="link_type"><option value="EQUIVALENT">Same part (equivalent)</option><option value="REPLACEMENT">A is replaced by the newer B</option></select></label>
+          <button>Add link</button>
+        </form>
+        <p id="link-status" class="alias-status" role="status"></p>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Upload</p><h2>A seller's cross list</h2></div></div>
+        <p class="panel-copy">Excel (.xlsx) or .csv with columns <strong>Number A</strong> and <strong>Number B</strong>; <strong>Brand A</strong>, <strong>Brand B</strong> and <strong>Type</strong> ("replacement" when B replaces A) are optional. One link per row.</p>
+        <form id="upload-form" class="oem-upload">
+          <label>File <input type="file" name="file" accept=".xlsx,.csv" required></label>
+          <button class="fix-button">Upload</button>
+        </form>
+        <p id="upload-status" class="alias-status" role="status"></p>
+      </section>
+    </div>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Links</p><h2>Added by staff, files and decisions</h2></div></div>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Number A</th><th>Number B</th><th>Link</th><th>From</th><th>Status</th><th></th></tr></thead>
+        <tbody id="link-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">From buyers</p><h2>Parts reported as not fitting</h2></div></div>
+      <p class="panel-copy">A wrong number or link is the usual cause. Look up the part's numbers above and mark the bad match wrong.</p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Part</th><th>Reports</th><th>Cars</th><th>Its numbers</th></tr></thead>
+        <tbody id="reported-rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <script src="/static/admin-session.js"></script>
+  <script src="/static/crossref-admin.js"></script>
+</body>
+</html>

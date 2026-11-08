@@ -165,10 +165,58 @@ const STRINGS = {
     quickCars: "Tez tanlash:",
     vinLabel: "VIN raqami (ixtiyoriy)",
     vinHint: "17 ta belgi, texpasportda yozilgan",
-    vinInvalid: "VIN 17 ta belgidan iborat (I, O, Q harflarisiz)",
-    vinUzbek: "O‘zbekistonda ishlab chiqarilgan (UzAuto Motors)",
-    vinKorea: "Janubiy Koreyada ishlab chiqarilgan (GM Korea / Daewoo)",
-    vinOther: "VIN saqlandi",
+    vinCheckTitle: "Iltimos, VINni tekshiring",
+    vinProblemLENGTH: (n) => `VIN 17 ta belgidan iborat, bu yerda ${n} ta.`,
+    vinProblemCHARACTERS: "Faqat lotin harflari va raqamlar bo‘ladi, Q harfi bo‘lmaydi.",
+    vinProblemCHECK_DIGIT: "9-belgi (nazorat belgisi) mos kelmadi — bitta belgi xato yozilgan. Texpasport bilan solishtiring.",
+    vinWarnCheckDigit: "9-belgi nazorat belgisiga mos emas. Ba’zi ishlab chiqaruvchilar uni ishlatmaydi, lekin VINni yana bir bor tekshirib qo‘ying.",
+    vinUnknownMaker: (code) => `VIN to‘g‘ri. Ishlab chiqaruvchi kodi ${code} hali bazamizda yo‘q.`,
+    vinCorrected: "O va I harflari 0 va 1 ga almashtirildi (VIN’da ular bo‘lmaydi).",
+    vinChecking: "Tekshirilmoqda…",
+    vinYear: (year) => `${year}-yil`,
+    vinWhere: "VIN qayerda yozilgan?",
+    vinWhereWindscreen: "Old oynaning pastki burchagi, haydovchi tomonda — tashqaridan ko‘rinadi",
+    vinWhereDoor: "Haydovchi eshigi ochilganda, ustundagi yorliq",
+    vinWherePassport: "Texpasport (avtomobil guvohnomasi)",
+    vinPanelHint: "Import mashinami? VIN’ni kiriting — modelini o‘zimiz aniqlaymiz.",
+    carFinding: "Mashina aniqlanmoqda…",
+    carQuestion: "Bu sizning mashinangizmi?",
+    carYes: "Ha, mening mashinam",
+    carNo: "Yo‘q, boshqa",
+    carSourceVPIC: "AQSH avtomobil reyestri (NHTSA) ma’lumoti",
+    carSourcePATTERN_CONFIRMED: "Shunday VIN’lar egalari tasdiqlagan",
+    carSourcePATTERN_LIKELY: "Taxminiy: shunga o‘xshash VIN egasi aytgan",
+    carSourceCUSTOMER: "Siz ko‘rsatgan mashina",
+    carConfirmed: "✓ Tasdiqlandi",
+    carUnknown: "Modelni VIN bo‘yicha aniqlay olmadik. Mashinangizni ko‘rsating — keyingi xaridorlar uchun ham eslab qolamiz.",
+    carIsChosen: (label) => `Ha, bu — ${label}`,
+    carOther: "Boshqa mashina",
+    carYear: "Yil",
+    carSave: "Saqlash",
+    carSendError: "Saqlanmadi. Birozdan keyin qayta urinib ko‘ring.",
+    carNoParts: "Bu mashina uchun detallar hali katalogda yo‘q — detal nomi yoki raqami bilan qidirib ko‘ring.",
+    carEngine: (litres, cylinders) => `${litres} L${cylinders ? `, ${cylinders} silindr` : ""}`,
+    carSourcePAID: "Ishlab chiqaruvchi katalogi ma’lumoti",
+    buildTitle: "Aniq komplektatsiya",
+    buildInexact: "Taxminiy moslik — VIN’ga eng yaqin variant",
+    buildAsk: "Aniq komplektatsiyani aniqlash",
+    buildAskHint: "Dvigatel va korobka kodi, ishlab chiqarilgan sana — ishlab chiqaruvchi katalogidan.",
+    buildFinding: "Katalogdan qidirilmoqda…",
+    buildNoData: "Ishlab chiqaruvchi katalogida bu VIN topilmadi.",
+    buildLimit: "Bugungi so‘rovlar soni tugadi. Ertaga urinib ko‘ring.",
+    buildError: "Katalogga ulanib bo‘lmadi. Birozdan keyin urinib ko‘ring.",
+    buildEngine: "Dvigatel",
+    buildGearbox: "Korobka",
+    buildModelCode: "Model kodi",
+    buildChassis: "Kuzov kodi",
+    buildDate: "Ishlab chiqarilgan",
+    buildOptions: (count) => `Barcha parametrlar (${count})`,
+    car_SEDAN: "Sedan", car_HATCHBACK: "Xetchbek", car_WAGON: "Universal", car_SUV: "Yo‘ltanlamas",
+    car_CROSSOVER: "Krossover", car_PICKUP: "Pikap", car_VAN: "Furgon", car_MINIVAN: "Miniven",
+    car_COUPE: "Kupe", car_CONVERTIBLE: "Kabriolet", car_PETROL: "Benzin", car_DIESEL: "Dizel",
+    car_ELECTRIC: "Elektr", car_HYBRID: "Gibrid", car_GAS: "Gaz", car_FWD: "Old privod",
+    car_RWD: "Orqa privod", car_AWD: "To‘liq privod", car_4WD: "4x4", car_AUTOMATIC: "Avtomat",
+    car_MANUAL: "Mexanika", car_CVT: "Variator", car_DCT: "Robot (ikki ilashish)", car_AMT: "Robot",
     originGENUINE: "Original (GM)",
     originOE: "Zavod yetkazuvchisi brendi",
     originAFTERMARKET: "Analog",
@@ -204,6 +252,10 @@ const STRINGS = {
     alternativesTitle: "Muqobil variantlar",
     sameNumber: (number) => `Xuddi shu raqam (${number}), boshqa brend`,
     sameNumberVariant: (number) => `Xuddi shu raqam (${number}), boshqa variant`,
+    linkedNumber: (path) => `Boshqa raqam orqali: ${path}`,
+    matchORIGINAL: () => "Original",
+    matchNEWER: () => "Original, yangi raqam",
+    matchEQUIVALENT: (brand) => (brand ? `Analog (${brand})` : "Analog"),
     sameType: "Shu mashina uchun boshqa variant",
     completeJobTitle: "Odatda birga almashtiriladi",
     offerCount: (n) => `${n} ta taklif`,
@@ -374,10 +426,58 @@ const STRINGS = {
     quickCars: "Быстрый выбор:",
     vinLabel: "VIN-номер (необязательно)",
     vinHint: "17 символов, указан в техпаспорте",
-    vinInvalid: "VIN — 17 символов, без букв I, O и Q",
-    vinUzbek: "Собрана в Узбекистане (UzAuto Motors)",
-    vinKorea: "Собрана в Южной Корее (GM Korea / Daewoo)",
-    vinOther: "VIN сохранён",
+    vinCheckTitle: "Пожалуйста, проверьте VIN",
+    vinProblemLENGTH: (n) => `В VIN 17 символов, здесь ${n}.`,
+    vinProblemCHARACTERS: "Только латинские буквы и цифры, буквы Q не бывает.",
+    vinProblemCHECK_DIGIT: "9-й символ (контрольный) не сходится — где-то опечатка. Сверьте с техпаспортом.",
+    vinWarnCheckDigit: "9-й символ не совпадает с контрольным. Некоторые производители его не используют, но перепроверьте VIN.",
+    vinUnknownMaker: (code) => `VIN верный. Кода производителя ${code} пока нет в нашей базе.`,
+    vinCorrected: "Буквы O и I заменены на 0 и 1 (в VIN их не бывает).",
+    vinChecking: "Проверяем…",
+    vinYear: (year) => `${year} г.`,
+    vinWhere: "Где найти VIN?",
+    vinWhereWindscreen: "Нижний угол лобового стекла со стороны водителя — видно снаружи",
+    vinWhereDoor: "Наклейка на стойке водительской двери",
+    vinWherePassport: "Техпаспорт (свидетельство о регистрации)",
+    vinPanelHint: "Машина из-за границы? Введите VIN — модель определим сами.",
+    carFinding: "Определяем машину…",
+    carQuestion: "Это ваша машина?",
+    carYes: "Да, моя",
+    carNo: "Нет, другая",
+    carSourceVPIC: "По данным реестра автомобилей США (NHTSA)",
+    carSourcePATTERN_CONFIRMED: "Подтверждено владельцами таких же VIN",
+    carSourcePATTERN_LIKELY: "Предположительно: по словам владельца похожего VIN",
+    carSourceCUSTOMER: "Машина, которую вы указали",
+    carConfirmed: "✓ Подтверждено",
+    carUnknown: "Модель по VIN определить не удалось. Укажите машину — запомним её и для следующих покупателей.",
+    carIsChosen: (label) => `Да, это ${label}`,
+    carOther: "Другая машина",
+    carYear: "Год",
+    carSave: "Сохранить",
+    carSendError: "Не сохранилось. Попробуйте чуть позже.",
+    carNoParts: "Деталей для этой машины в каталоге пока нет — ищите по названию или номеру детали.",
+    carEngine: (litres, cylinders) => `${litres} л${cylinders ? `, ${cylinders} цил.` : ""}`,
+    carSourcePAID: "По каталогу производителя",
+    buildTitle: "Точная комплектация",
+    buildInexact: "Неточное совпадение — ближайший к VIN вариант",
+    buildAsk: "Узнать точную комплектацию",
+    buildAskHint: "Код двигателя и коробки, дата выпуска — из каталога производителя.",
+    buildFinding: "Ищем в каталоге…",
+    buildNoData: "В каталоге производителя этого VIN нет.",
+    buildLimit: "Лимит запросов на сегодня исчерпан. Попробуйте завтра.",
+    buildError: "Каталог сейчас недоступен. Попробуйте чуть позже.",
+    buildEngine: "Двигатель",
+    buildGearbox: "Коробка",
+    buildModelCode: "Код модели",
+    buildChassis: "Код кузова",
+    buildDate: "Дата выпуска",
+    buildOptions: (count) => `Все параметры (${count})`,
+    car_SEDAN: "Седан", car_HATCHBACK: "Хэтчбек", car_WAGON: "Универсал", car_SUV: "Внедорожник",
+    car_CROSSOVER: "Кроссовер", car_PICKUP: "Пикап", car_VAN: "Фургон", car_MINIVAN: "Минивэн",
+    car_COUPE: "Купе", car_CONVERTIBLE: "Кабриолет", car_PETROL: "Бензин", car_DIESEL: "Дизель",
+    car_ELECTRIC: "Электро", car_HYBRID: "Гибрид", car_GAS: "Газ", car_FWD: "Передний привод",
+    car_RWD: "Задний привод", car_AWD: "Полный привод", car_4WD: "4x4", car_AUTOMATIC: "Автомат",
+    car_MANUAL: "Механика", car_CVT: "Вариатор", car_DCT: "Робот (DSG)", car_AMT: "Робот",
     originGENUINE: "Оригинал (GM)",
     originOE: "Бренд заводского поставщика",
     originAFTERMARKET: "Аналог",
@@ -413,6 +513,10 @@ const STRINGS = {
     alternativesTitle: "Альтернативы",
     sameNumber: (number) => `Тот же номер (${number}), другой бренд`,
     sameNumberVariant: (number) => `Тот же номер (${number}), другой вариант`,
+    linkedNumber: (path) => `Через другой номер: ${path}`,
+    matchORIGINAL: () => "Оригинал",
+    matchNEWER: () => "Оригинал, новый номер",
+    matchEQUIVALENT: (brand) => (brand ? `Аналог (${brand})` : "Аналог"),
     sameType: "Другой вариант для этой машины",
     completeJobTitle: "Обычно меняют вместе",
     offerCount: (n) => `${n} ${ruPlural(n, "предложение", "предложения", "предложений")}`,
@@ -583,10 +687,58 @@ const STRINGS = {
     quickCars: "Quick pick:",
     vinLabel: "VIN (optional)",
     vinHint: "17 characters, on your registration card",
-    vinInvalid: "A VIN has 17 characters, without the letters I, O and Q",
-    vinUzbek: "Built in Uzbekistan (UzAuto Motors)",
-    vinKorea: "Built in South Korea (GM Korea / Daewoo)",
-    vinOther: "VIN saved",
+    vinCheckTitle: "Please check your VIN",
+    vinProblemLENGTH: (n) => `A VIN has 17 characters; this has ${n}.`,
+    vinProblemCHARACTERS: "Only Latin letters and digits, and never the letter Q.",
+    vinProblemCHECK_DIGIT: "The 9th character (the check digit) doesn’t match: one character is mistyped. Compare with your registration card.",
+    vinWarnCheckDigit: "The 9th character doesn’t match the check digit. Some makers don’t use one, but check the VIN once more.",
+    vinUnknownMaker: (code) => `The VIN is valid. We don’t know maker code ${code} yet.`,
+    vinCorrected: "Letters O and I were changed to 0 and 1 (a VIN never has them).",
+    vinChecking: "Checking…",
+    vinYear: (year) => String(year),
+    vinWhere: "Where do I find the VIN?",
+    vinWhereWindscreen: "Lower corner of the windscreen, driver’s side — seen from outside",
+    vinWhereDoor: "Sticker on the driver’s door pillar",
+    vinWherePassport: "Registration card (texpasport)",
+    vinPanelHint: "Imported car? Enter the VIN and we’ll tell the model.",
+    carFinding: "Identifying the car…",
+    carQuestion: "Is this your car?",
+    carYes: "Yes, that’s my car",
+    carNo: "No, it’s different",
+    carSourceVPIC: "From the US vehicle register (NHTSA)",
+    carSourcePATTERN_CONFIRMED: "Confirmed by owners of similar VINs",
+    carSourcePATTERN_LIKELY: "Probable: from the owner of a similar VIN",
+    carSourceCUSTOMER: "The car you told us",
+    carConfirmed: "✓ Confirmed",
+    carUnknown: "We couldn’t tell the model from this VIN. Tell us your car: we’ll remember it for the next buyer too.",
+    carIsChosen: (label) => `Yes, it’s my ${label}`,
+    carOther: "Another car",
+    carYear: "Year",
+    carSave: "Save",
+    carSendError: "Not saved. Please try again in a moment.",
+    carNoParts: "No parts are listed for this car yet: search by part name or number.",
+    carEngine: (litres, cylinders) => `${litres} L${cylinders ? `, ${cylinders} cyl.` : ""}`,
+    carSourcePAID: "From the maker’s parts catalogue",
+    buildTitle: "Exact build",
+    buildInexact: "Approximate match: the closest variant to this VIN",
+    buildAsk: "Find the exact build",
+    buildAskHint: "Engine and gearbox codes and build date, from the maker’s catalogue.",
+    buildFinding: "Searching the catalogue…",
+    buildNoData: "The maker’s catalogue has no record of this VIN.",
+    buildLimit: "Today’s lookups are used up. Please try again tomorrow.",
+    buildError: "The catalogue can’t be reached right now. Please try again later.",
+    buildEngine: "Engine",
+    buildGearbox: "Gearbox",
+    buildModelCode: "Model code",
+    buildChassis: "Chassis code",
+    buildDate: "Built",
+    buildOptions: (count) => `All options (${count})`,
+    car_SEDAN: "Saloon", car_HATCHBACK: "Hatchback", car_WAGON: "Estate", car_SUV: "SUV",
+    car_CROSSOVER: "Crossover", car_PICKUP: "Pickup", car_VAN: "Van", car_MINIVAN: "Minivan",
+    car_COUPE: "Coupe", car_CONVERTIBLE: "Convertible", car_PETROL: "Petrol", car_DIESEL: "Diesel",
+    car_ELECTRIC: "Electric", car_HYBRID: "Hybrid", car_GAS: "Gas", car_FWD: "Front-wheel drive",
+    car_RWD: "Rear-wheel drive", car_AWD: "All-wheel drive", car_4WD: "4x4", car_AUTOMATIC: "Automatic",
+    car_MANUAL: "Manual", car_CVT: "CVT", car_DCT: "Dual-clutch", car_AMT: "Automated manual",
     originGENUINE: "Genuine (GM)",
     originOE: "OE supplier brand",
     originAFTERMARKET: "Aftermarket",
@@ -622,6 +774,10 @@ const STRINGS = {
     alternativesTitle: "Alternatives",
     sameNumber: (number) => `Same number (${number}), other brand`,
     sameNumberVariant: (number) => `Same number (${number}), another variant`,
+    linkedNumber: (path) => `Via another number: ${path}`,
+    matchORIGINAL: () => "Original",
+    matchNEWER: () => "Original, newer number",
+    matchEQUIVALENT: (brand) => (brand ? `Equivalent (${brand})` : "Equivalent"),
     sameType: "Another option for this car",
     completeJobTitle: "Usually replaced together",
     offerCount: (n) => `${n} ${n === 1 ? "offer" : "offers"}`,
@@ -1153,6 +1309,16 @@ const t = (key, ...args) => {
 const localName = (category) => (category ? category[`name_${lang}`] || category.name_uz : "");
 // Catalog data (names, notes, car labels) in the chosen language; see catalog-text.js.
 const productName = (item) => CatalogText.productName(item, lang);
+// Layer 6's display rule: in Uzbek, the Russian name underneath, as many mechanics know parts by it.
+const secondaryName = (item) => {
+  if (lang !== "uz" || !item.name_ru) return null;
+  const russian = CatalogText.productName(item, "ru");
+  return russian && russian.toLowerCase() !== productName(item).toLowerCase() ? russian : null;
+};
+const secondaryNameNode = (item) => {
+  const russian = secondaryName(item);
+  return russian ? el("p", { class: "name-ru", lang: "ru", text: russian }) : null;
+};
 const brandLabel = (brand) => CatalogText.brandName(brand) || t("noBrand");
 const supplierLabel = (supplier) => CatalogText.supplierName(supplier, lang);
 const noteLabel = (note) => CatalogText.noteText(note, lang);
@@ -1248,9 +1414,6 @@ const carLabelOf = (entry) => {
   return [entry.make, entry.model].filter(Boolean).join(" ");
 };
 const carLabel = () => carLabelOf(car);
-const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
-// The first three characters name the factory; Uzbek-built GM cars start with XWB.
-const vinMaker = (vin) => (vin.startsWith("XWB") ? t("vinUzbek") : vin.startsWith("KL") ? t("vinKorea") : t("vinOther"));
 const carParams = (params) => {
   if (car.vehicle_id) params.set("vehicle_id", car.vehicle_id);
   else if (car.make) {
@@ -1605,6 +1768,152 @@ document.addEventListener("click", (event) => {
   pickers.forEach((picker) => { if (!event.composedPath().includes(picker.wrapper)) picker.close(); });
 });
 
+// ---------- VIN (layer 1: VIN rules, app/vin.py) ----------
+
+// Cleaned as on the server: no spaces or dashes, and O and I read as 0 and 1 (a VIN never has them).
+const cleanVin = (value) => value.toUpperCase().replace(/[\s-]+/g, "").replace(/O/g, "0").replace(/I/g, "1");
+const vinResults = new Map();
+// The server checks the VIN and saves the attempt; a VIN already seen on this page is not sent again.
+async function decodeVin(raw, source, save = true) {
+  const key = cleanVin(raw);
+  if (vinResults.has(key)) return vinResults.get(key);
+  let result = null;
+  try {
+    const response = await postJson("/api/v1/vin/decode", { vin: raw, session_id: pilotSessionId, source, save });
+    if (response.ok) result = await response.json();
+  } catch { /* the server checks it again when the form is sent */ }
+  if (result) vinResults.set(key, result);
+  return result;
+}
+
+// Browsers often lack Uzbek country names; these are the countries cars here come from.
+const UZ_COUNTRIES = {
+  UZ: "O‘zbekiston", KR: "Janubiy Koreya", US: "AQSH", DE: "Germaniya", JP: "Yaponiya", CN: "Xitoy",
+  RU: "Rossiya", BY: "Belarus", UA: "Ukraina", KZ: "Qozog‘iston", TR: "Turkiya", GB: "Buyuk Britaniya",
+  FR: "Fransiya", IT: "Italiya", ES: "Ispaniya", CZ: "Chexiya", SK: "Slovakiya", PL: "Polsha",
+  HU: "Vengriya", AT: "Avstriya", BE: "Belgiya", NL: "Niderlandiya", SE: "Shvetsiya", FI: "Finlandiya",
+  PT: "Portugaliya", RO: "Ruminiya", CA: "Kanada", MX: "Meksika", BR: "Braziliya", AR: "Argentina",
+  IN: "Hindiston", IR: "Eron", TH: "Tailand", ID: "Indoneziya", MY: "Malayziya", VN: "Vyetnam",
+  TW: "Tayvan", AU: "Avstraliya", ZA: "Janubiy Afrika", AE: "BAA", SA: "Saudiya Arabistoni",
+};
+const regionNames = {};
+const countryName = (code) => {
+  if (!code) return "";
+  if (lang === "uz" && UZ_COUNTRIES[code]) return UZ_COUNTRIES[code];
+  try {
+    regionNames[lang] ||= new Intl.DisplayNames([lang, "en"], { type: "region" });
+    return regionNames[lang].of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
+// Where the VIN is written: the windscreen corner, the door pillar, the registration card.
+const VIN_PLACES = [
+  ["vinWhereWindscreen", '<path d="M24 58 34 21q1-4 5-4h42q4 0 5 4l10 37z" class="vin-glass"/><path d="M6 66q54-12 108 0M24 58h72"/><rect x="74" y="48" width="17" height="7" rx="1.5" class="vin-spot"/>'],
+  ["vinWhereDoor", '<path d="M6 62V34q0-8 8-9l30-3h32l22 14h14v26z"/><path d="M44 26h31l15 12v22H44z" class="vin-glass"/><path d="M90 38v22"/><rect x="92" y="41" width="7" height="11" rx="1.2" class="vin-spot"/>'],
+  ["vinWherePassport", '<rect x="16" y="9" width="88" height="54" rx="5"/><path d="M16 20h88M26 29h40M26 35h28M26 56h44"/><rect x="24" y="40" width="72" height="10" rx="2" class="vin-spot"/><text x="29" y="47.6">VIN</text><path d="M46 45h44" class="vin-dots"/>'],
+];
+function fillVinHelp(details) {
+  details.dataset.lang = lang;
+  details.replaceChildren(
+    el("summary", { text: t("vinWhere") }),
+    el("div", { class: "vin-places" }, VIN_PLACES.map(([key, drawing]) => {
+      const picture = el("span", { class: "vin-picture", "aria-hidden": "true" });
+      picture.innerHTML = `<svg viewBox="0 0 120 72">${drawing}</svg>`;
+      return el("figure", { class: "vin-place" }, [picture, el("figcaption", { text: t(key) })]);
+    })),
+  );
+  return details;
+}
+const vinHelp = () => fillVinHelp(el("details", { class: "vin-help" }));
+
+const vinLine = (text, tone = "") => el("span", { class: `vin-line${tone ? ` is-${tone}` : ""}`, text });
+function showVinResult(status, help, result, raw, hint = "vinHint") {
+  status.className = "vin-status";
+  if (!cleanVin(raw)) {
+    status.replaceChildren(vinLine(t(hint)));
+    return;
+  }
+  if (!result) {
+    status.replaceChildren(vinLine(`${cleanVin(raw).length} / 17`));
+    return;
+  }
+  if (!result.valid) {
+    status.classList.add("is-error");
+    const reason = result.problem === "LENGTH" ? t("vinProblemLENGTH", result.length) : t(`vinProblem${result.problem}`);
+    status.replaceChildren(vinLine(t("vinCheckTitle"), "title"), vinLine(reason || ""));
+    help.open = true;
+    return;
+  }
+  status.classList.add("is-ok");
+  const known = !result.warnings.includes("UNKNOWN_MAKER");
+  const about = [known ? result.make || result.manufacturer : null, countryName(result.country), result.year_trusted ? t("vinYear", result.model_year) : null].filter(Boolean);
+  fill(
+    status,
+    vinLine(known ? `✓ ${about.join(" · ")}` : `✓ ${t("vinUnknownMaker", result.wmi)}${about.length ? ` · ${about.join(" · ")}` : ""}`),
+    result.warnings.includes("CHECK_DIGIT") ? vinLine(t("vinWarnCheckDigit"), "warn") : null,
+    /[OI]/.test(raw.toUpperCase()) ? vinLine(t("vinCorrected"), "note") : null,
+  );
+}
+
+// Checks a VIN input as it is typed (once it has 17 characters) and when it is left.
+function watchVin(input, status, help, source, onValid = () => {}, hint = "vinHint") {
+  let checked = "";
+  let pending = Promise.resolve(null);
+  const run = (save = true) => {
+    const raw = input.value;
+    const key = cleanVin(raw);
+    if (!key) {
+      checked = "";
+      showVinResult(status, help, null, raw, hint);
+      return Promise.resolve(null);
+    }
+    if (key === checked) return pending;
+    checked = key;
+    status.className = "vin-status";
+    status.replaceChildren(vinLine(t("vinChecking")));
+    pending = decodeVin(raw, source, save).then((result) => {
+      if (cleanVin(input.value) !== key) return result;
+      showVinResult(status, help, result, raw, hint);
+      if (result?.valid) {
+        if (document.activeElement !== input) input.value = result.vin;
+        onValid(result);
+      }
+      return result;
+    });
+    return pending;
+  };
+  let timer = 0;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const length = cleanVin(input.value).length;
+    if (length === 17) {
+      timer = setTimeout(run, 350);
+    } else if (length) {
+      checked = "";
+      status.className = `vin-status${length > 17 ? " is-error" : ""}`;
+      status.replaceChildren(vinLine(`${length} / 17`));
+    } else {
+      run();
+    }
+  });
+  input.addEventListener("change", () => run());
+  // A VIN saved earlier is shown checked, without logging it as a new entry.
+  if (input.value) run(false);
+  else showVinResult(status, help, null, "", hint);
+  return { check: () => run(), showSaved: () => run(false) };
+}
+
+// A VIN field for forms: the input, its status line and the "where is it?" pictures.
+function vinField(source) {
+  const input = el("input", { maxlength: "24", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: car.vin || "" });
+  const status = el("p", { class: "vin-status", role: "status" });
+  const help = vinHelp();
+  const checker = watchVin(input, status, help, source);
+  return { input, node: el("div", { class: "vin-box" }, [field(t("vinLabel"), input), status, help]), check: checker.check };
+}
+
 // ---------- Car ----------
 
 const option = (value, label) => el("option", { value, text: label });
@@ -1698,37 +2007,253 @@ function renderQuickCars() {
   );
 }
 
-function renderVin() {
-  vinRow.hidden = !hasCar();
-  if (vinRow.hidden) return;
-  if (document.activeElement !== vinInput) vinInput.value = car.vin || "";
-  renderVinStatus();
+// ---------- The car behind the VIN (layer 2, app/vin_cars.py) ----------
+
+// A car confirmed by its VIN that the site has no parts for: its VIN stays in the field.
+let vinCar = readStored("megaparts_vin_car", null);
+const carAnswers = new Map();
+const carVinHelp = vinHelp();
+const vinCarBox = el("div", { class: "vin-car", hidden: true });
+vinStatus.after(vinCarBox, carVinHelp);
+
+async function findCar(result) {
+  if (carAnswers.has(result.vin)) return carAnswers.get(result.vin);
+  let answer = null;
+  try {
+    const response = await postJson("/api/v1/vin/car", { vin: result.vin, session_id: pilotSessionId, lookup_id: result.lookup_id });
+    if (response.ok) answer = await response.json();
+  } catch { /* the VIN still works without the model */ }
+  if (answer) carAnswers.set(result.vin, answer);
+  return answer;
 }
 
-function renderVinStatus() {
-  const value = vinInput.value.trim().toUpperCase();
-  vinStatus.className = "vin-status";
-  if (!value) {
-    vinStatus.textContent = t("vinHint");
-  } else if (!VIN_PATTERN.test(value)) {
-    vinStatus.textContent = t("vinInvalid");
-    vinStatus.classList.add("is-error");
-  } else {
-    vinStatus.textContent = `✓ ${vinMaker(value)}`;
-    vinStatus.classList.add("is-ok");
+const answerName = (answer) => [answer.make, answer.model].filter(Boolean).join(" ");
+const carFacts = (answer) => [
+  answer.model_year,
+  answer.body && t(`car_${answer.body}`),
+  answer.engine_l && t("carEngine", lang === "en" ? answer.engine_l : String(answer.engine_l).replace(".", ","), answer.cylinders),
+  answer.fuel && t(`car_${answer.fuel}`),
+  answer.drive && t(`car_${answer.drive}`),
+  answer.transmission && t(`car_${answer.transmission}`),
+].filter(Boolean);
+const carSource = (answer) => t(answer.source === "PATTERN" ? `carSourcePATTERN_${answer.confidence}` : `carSource${answer.source}`) || "";
+
+// The customer's answer: what was shown is right, or this is their car instead.
+async function sendCar(vin, body) {
+  let answer = null;
+  try {
+    const response = await postJson("/api/v1/vin/confirm", { vin, session_id: pilotSessionId, ...body });
+    if (response.ok) answer = await response.json();
+  } catch { /* reported below */ }
+  if (!answer) {
+    vinCarBox.append(el("p", { class: "vin-car-error", role: "alert", text: t("carSendError") }));
+    return;
   }
+  answer.confirmed = true;
+  carAnswers.set(vin, answer);
+  if (answer.site_car) {
+    // The site sells parts for it: it becomes the chosen car, with its VIN.
+    await setCar({ make: answer.site_car.make, model: answer.site_car.model, ...(answer.site_car.vehicle_id ? { vehicle_id: answer.site_car.vehicle_id } : {}), vin });
+  } else {
+    if (hasCar()) await setCar({});
+    vinCar = { vin, label: answerName(answer) };
+    storage.set("megaparts_vin_car", JSON.stringify(vinCar));
+  }
+  renderCarCard(vin);
 }
 
-vinInput.addEventListener("input", renderVinStatus);
-vinInput.addEventListener("change", () => {
-  const value = vinInput.value.trim().toUpperCase();
-  vinInput.value = value;
-  if (value && !VIN_PATTERN.test(value)) return;
+// ---------- The exact build (layer 3, app/vin_paid.py): a paid lookup, made only when asked ----------
+
+function buildBlock(vin, answer) {
+  const build = answer.build;
+  if (build?.status === "FOUND") {
+    const litres = build.engine_l && `${lang === "en" ? build.engine_l : String(build.engine_l).replace(".", ",")} ${lang === "ru" ? "л" : "L"}`;
+    const facts = [
+      [t("buildEngine"), [build.engine_code, litres].filter(Boolean).join(" · ")],
+      [t("buildGearbox"), [build.transmission ? t(`car_${build.transmission}`) : build.transmission_text, build.transmission_code].filter(Boolean).join(" · ")],
+      [t("buildModelCode"), build.model_code],
+      [t("buildChassis"), build.chassis_code],
+      [t("buildDate"), build.build_date && `${build.build_date.slice(4, 6)}.${build.build_date.slice(0, 4)}`],
+    ].filter(([, value]) => value);
+    const pairs = (rows) => rows.flatMap(([name, value]) => [el("dt", { text: name }), el("dd", { text: value })]);
+    const options = build.options || [];
+    return el("div", { class: "vin-build" }, [
+      el("p", { class: "vin-build-title", text: t("buildTitle") }),
+      build.description ? el("p", { class: "vin-build-name", text: build.description }) : null,
+      build.exact ? null : el("p", { class: "vin-car-note", text: t("buildInexact") }),
+      facts.length ? el("dl", { class: "vin-build-facts" }, pairs(facts)) : null,
+      options.length ? el("details", { class: "vin-build-options" }, [
+        el("summary", { text: t("buildOptions", options.length) }),
+        el("dl", {}, pairs(options.map((option) => [option.name, option.value]))),
+      ]) : null,
+    ]);
+  }
+  if (answer.build_available) {
+    const button = el("button", { type: "button", class: "secondary-button", text: t("buildAsk") });
+    const box = el("div", { class: "vin-build" }, [
+      el("div", { class: "vin-build-ask" }, [button, el("span", { class: "vin-build-hint", text: t("buildAskHint") })]),
+    ]);
+    button.addEventListener("click", () => askBuild(vin, box, button));
+    return box;
+  }
+  return build ? el("p", { class: "vin-car-note", text: t("buildNoData") }) : null;
+}
+
+async function askBuild(vin, box, button) {
+  button.disabled = true;
+  button.textContent = t("buildFinding");
+  box.querySelector(".vin-car-error")?.remove();
+  let response = null;
+  try {
+    response = await postJson("/api/v1/vin/build", { vin, session_id: pilotSessionId });
+  } catch { /* reported below */ }
+  if (response?.ok) {
+    carAnswers.set(vin, await response.json());
+    if (cleanVin(vinInput.value) === vin) renderCarCard(vin);
+    return;
+  }
+  button.disabled = false;
+  button.textContent = t("buildAsk");
+  box.append(el("p", { class: "vin-car-error", role: "alert", text: t(response?.status === 429 ? "buildLimit" : "buildError") }));
+}
+
+function carForm(vin, answer, result) {
+  const makes = [...new Set([...vehicles.map((vehicle) => vehicle.make), ...(result?.make || "").split(",").map((name) => name.trim())].filter(Boolean))].sort();
+  const firstMake = answer?.found ? answer.make : (result?.make || "").split(",")[0].trim();
+  const makeInput = el("input", { required: true, maxlength: "120", list: "vin-car-makes", value: firstMake || "", autocomplete: "off" });
+  const modelInput = el("input", { required: true, maxlength: "200", list: "vin-car-models", autocomplete: "off" });
+  const modelList = el("datalist", { id: "vin-car-models" });
+  const fillModels = () => {
+    const make = makeInput.value.trim().toLowerCase();
+    const models = [...new Set(vehicles.filter((vehicle) => vehicle.make.toLowerCase() === make).map((vehicle) => vehicle.model))];
+    modelList.replaceChildren(...models.map((model) => el("option", { value: model })));
+  };
+  makeInput.addEventListener("input", fillModels);
+  fillModels();
+  const next = new Date().getFullYear() + 1;
+  const year = el("select", {}, [option("", "—"), ...Array.from({ length: next - 1979 }, (_, index) => option(String(next - index), String(next - index)))]);
+  if (answer?.model_year) year.value = String(answer.model_year);
+  const form = el("form", { class: "vin-car-form" }, [
+    el("datalist", { id: "vin-car-makes" }, makes.map((make) => el("option", { value: make }))),
+    modelList,
+    field(t("make"), makeInput),
+    field(t("model"), modelInput),
+    field(t("carYear"), year),
+    el("div", { class: "vin-car-actions" }, [
+      el("button", { type: "submit", class: "primary-button", text: t("carSave") }),
+      answer?.found ? el("button", { type: "button", class: "secondary-button", text: t("cancel"), onclick: () => renderCarCard(vin) }) : null,
+    ]),
+  ]);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendCar(vin, { correct: false, make: makeInput.value.trim(), model: modelInput.value.trim(), model_year: year.value ? Number(year.value) : null });
+  });
+  return form;
+}
+
+function renderCarCard(vin, loading = false) {
+  vinCarBox.dataset.vin = vin || "";
+  const answer = vin ? carAnswers.get(vin) : null;
+  vinCarBox.hidden = !(answer || loading);
+  if (loading) {
+    vinCarBox.replaceChildren(el("p", { class: "vin-car-source", text: t("carFinding") }));
+    return;
+  }
+  if (!answer) {
+    vinCarBox.replaceChildren();
+    return;
+  }
+  const result = vinResults.get(vin);
+  if (answer.found) {
+    const facts = carFacts(answer);
+    fill(
+      vinCarBox,
+      el("p", { class: "vin-car-title" }, [el("strong", { text: answerName(answer) }), answer.trim ? el("span", { text: ` ${answer.trim}` }) : null]),
+      facts.length ? el("div", { class: "vin-car-facts" }, facts.map((fact) => el("span", { text: String(fact) }))) : null,
+      el("p", { class: "vin-car-source", text: carSource(answer) }),
+      answer.confirmed
+        ? el("p", { class: "vin-car-done", text: t("carConfirmed") })
+        : el("div", { class: "vin-car-actions" }, [
+          el("span", { class: "vin-car-question", text: t("carQuestion") }),
+          el("button", { type: "button", class: "primary-button", text: t("carYes"), onclick: () => sendCar(vin, { correct: true }) }),
+          el("button", { type: "button", class: "secondary-button", text: t("carNo"), onclick: () => fill(vinCarBox, carForm(vin, answer, result)) }),
+        ]),
+      answer.confirmed && !answer.site_car ? el("p", { class: "vin-car-note", text: t("carNoParts") }) : null,
+      buildBlock(vin, answer),
+    );
+    return;
+  }
+  // Nothing knows the model: one tap on the chosen car (if the VIN's maker makes it) or a car of this maker, or the form.
+  const vinMakes = (result?.make || "").toLowerCase().split(",").map((name) => name.trim()).filter(Boolean);
+  const chosen = hasCar() && (!vinMakes.length || vinMakes.includes(car.make.toLowerCase())) ? car : null;
+  const choices = answer.choices.filter((choice) => !(chosen && choice.make === chosen.make && choice.model === chosen.model)).slice(0, 12);
+  fill(
+    vinCarBox,
+    el("p", { class: "vin-car-unknown", text: t("carUnknown") }),
+    chosen ? el("div", { class: "vin-car-actions" }, [
+      el("button", { type: "button", class: "primary-button", text: t("carIsChosen", carLabel()), onclick: () => sendCar(vin, chosen.vehicle_id ? { correct: false, vehicle_id: chosen.vehicle_id } : { correct: false, make: chosen.make, model: chosen.model }) }),
+    ]) : null,
+    choices.length ? el("div", { class: "vin-car-choices" }, choices.map((choice) => el("button", {
+      type: "button",
+      class: "car-tile",
+      text: `${choice.make} ${vehicleLabel(choice.model)}`,
+      onclick: () => sendCar(vin, { correct: false, make: choice.make, model: choice.model }),
+    }))) : null,
+    chosen || choices.length
+      ? el("details", { class: "vin-car-other" }, [el("summary", { text: t("carOther") }), carForm(vin, answer, result)])
+      : carForm(vin, answer, result),
+    buildBlock(vin, answer),
+  );
+  vinCarBox.querySelectorAll(".vin-car-form select").forEach((select) => enhanceSelect(select));
+}
+
+// The VIN goes with the chosen car, unless it says the car is another one; then it asks.
+const carVin = watchVin(vinInput, vinStatus, carVinHelp, "car", async (result) => {
+  if (!carAnswers.has(result.vin)) renderCarCard(result.vin, true);
+  const answer = await findCar(result);
+  if (cleanVin(vinInput.value) !== result.vin) return;
+  renderCarCard(result.vin);
+  if (!hasCar() || result.vin === car.vin) return;
+  const agrees = !answer?.found || (answer.site_car?.make === car.make && answer.site_car?.model === car.model);
+  if (!agrees) return;
   const previous = car;
-  car = { ...car, vin: value || undefined };
+  car = { ...car, vin: result.vin };
   rememberCar(car, previous);
-  renderVinStatus();
+}, "vinPanelHint");
+vinInput.addEventListener("input", () => {
+  if (cleanVin(vinInput.value) !== vinCarBox.dataset.vin) renderCarCard(null);
 });
+vinInput.addEventListener("change", () => {
+  if (cleanVin(vinInput.value)) return;
+  if (vinCar) {
+    vinCar = null;
+    storage.set("megaparts_vin_car", "null");
+  }
+  if (!hasCar() || !car.vin) return;
+  const previous = car;
+  car = { ...car, vin: undefined };
+  rememberCar(car, previous);
+});
+
+function renderVin() {
+  vinRow.hidden = false;
+  if (carVinHelp.dataset.lang !== lang) fillVinHelp(carVinHelp);
+  // Show the saved VIN when it changes (another car chosen); a VIN being typed survives re-renders.
+  const savedVin = car.vin || vinCar?.vin || "";
+  if (vinRow.dataset.saved !== savedVin && document.activeElement !== vinInput) {
+    vinRow.dataset.saved = savedVin;
+    if (vinInput.value !== savedVin) {
+      vinInput.value = savedVin;
+      renderCarCard(null);
+      if (savedVin) carVin.showSaved();
+      else showVinResult(vinStatus, carVinHelp, null, "", "vinPanelHint");
+      return;
+    }
+  }
+  const result = vinResults.get(cleanVin(vinInput.value));
+  if (result || !vinInput.value) showVinResult(vinStatus, carVinHelp, result ?? null, vinInput.value, "vinPanelHint");
+  renderCarCard(result?.valid ? result.vin : null);
+}
 
 // Refining the same car (adding a model or generation) updates its entry; another car is added.
 function rememberCar(next, previous) {
@@ -1765,7 +2290,12 @@ async function setCar(next, { refining = false } = {}) {
   const previous = car;
   // A car chosen again brings back the VIN saved with it.
   const saved = next.make ? garage.find((entry) => sameCar(entry, next)) : null;
-  car = saved ? { ...saved } : { ...next };
+  car = saved ? { ...saved, ...(next.vin ? { vin: next.vin } : {}) } : { ...next };
+  // A car chosen from the list replaces one known only by its VIN.
+  if (car.make && vinCar) {
+    vinCar = null;
+    storage.set("megaparts_vin_car", "null");
+  }
   if (car.make) rememberCar(car, refining ? previous : null);
   else storage.set("megaparts_car", "{}");
   lastResponseUrl = ""; // cached results were for the previous car
@@ -2257,6 +2787,7 @@ function resultCard(item) {
           item.reservation_count >= POPULAR_AFTER ? el("span", { class: "popular-badge", text: t("oftenReserved") }) : null,
         ]),
         el("h3", { class: "result-name", text: productName(item) }),
+        secondaryNameNode(item),
       ]),
     ]),
     el("div", { class: "result-meta" }, [
@@ -2266,6 +2797,8 @@ function resultCard(item) {
         ? chip("OEM", el("strong", { class: "mono", text: oem.length > 1 ? `${oem[0]} +${oem.length - 1}` : oem[0] }), " is-oem")
         : chip("OEM", el("span", { text: t("oemUnknown") }), " is-oem is-unknown"),
       other ? chip(t(`refType${other.type}`), el("strong", { class: "mono", text: other.number })) : null,
+      // Found through another number (layer 5): say how, so the buyer sees why it is here.
+      item.match ? chip(matchLabel(item.match, item.brand), el("strong", { class: "mono", text: matchPath(item.match_path) }), " is-match") : null,
       place ? el("span", { class: "meta-chip is-place", text: place }) : null,
     ]),
     verdictNode(fitVerdict(item), true),
@@ -2346,10 +2879,15 @@ function askSellerBox(item, offerItems) {
   ]);
 }
 
+// Layer 5: why a part is offered for this number (app/crossref.py), so buyers can trust it.
+const matchLabel = (kind, brand) => (kind ? t(`match${kind}`, brand ? CatalogText.brandName(brand) : null) : null);
+const matchPath = (path) => (path || []).join(" → ");
+
 function relatedSection(title, items) {
   if (!items?.length) return null;
   const relationLabel = (related) => {
     if (related.relation === "SAME_NUMBER") {
+      if (related.match_links) return t("linkedNumber", matchPath(related.match_path));
       return t(related.same_variant === false ? "sameNumberVariant" : "sameNumber", related.shared_number);
     }
     if (related.relation === "SAME_TYPE") return t("sameType");
@@ -2358,6 +2896,7 @@ function relatedSection(title, items) {
   return el("section", { class: "detail-section" }, [
     el("h3", { text: title }),
     el("div", { class: "related-list" }, items.map((related) => el("button", { type: "button", class: "related-item", onclick: () => openProduct(related.id) }, [
+      related.match ? el("span", { class: `related-match is-${related.match.toLowerCase()}`, text: matchLabel(related.match, related.brand) }) : null,
       el("span", { class: "related-type", text: relationLabel(related) }),
       el("strong", { class: "related-name", text: productName(related) }),
       el("span", {
@@ -2463,7 +3002,7 @@ function reserveForm(offer, toggle, item) {
   const quantity = el("input", { type: "number", min: "1", step: "1", value: "1", required: true, inputmode: "numeric" });
   const phone = el("input", { type: "tel", autocomplete: "tel" });
   // The car and VIN travel with the request so the seller can confirm the fit first.
-  const vin = el("input", { maxlength: "17", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: car.vin || "" });
+  const vin = vinField("reservation");
   const note = el("input", { maxlength: "1000", placeholder: t("reserveNoteHint") });
   const status = el("p", { class: "reserve-status", role: "status" });
   const followUp = el("div", { class: "reserve-actions" });
@@ -2471,7 +3010,7 @@ function reserveForm(offer, toggle, item) {
     field(t("reserveQty"), quantity),
     field(t("reservePhone"), phone),
     hasCar() ? el("p", { class: "reserve-car" }, [`${t("reserveCar")}: `, el("strong", { text: carLabel() })]) : null,
-    field(t("vinLabel"), vin),
+    vin.node,
     field(t("reserveNote"), note),
     el("div", { class: "reserve-actions" }, [
       el("button", { type: "submit", class: "primary-button", text: t("send") }),
@@ -2484,12 +3023,12 @@ function reserveForm(offer, toggle, item) {
     event.preventDefault();
     const amount = Number(quantity.value);
     if (!Number.isInteger(amount) || amount < 1) return;
-    const vinValue = vin.value.trim().toUpperCase();
-    if (vinValue && !VIN_PATTERN.test(vinValue)) {
-      status.textContent = t("vinInvalid");
-      status.className = "reserve-status is-error";
+    const vinResult = await vin.check();
+    if (vinResult && !vinResult.valid) {
+      vin.input.focus();
       return;
     }
+    const vinValue = vinResult?.vin || cleanVin(vin.input.value);
     if (vinValue && hasCar() && vinValue !== car.vin) {
       const previous = car;
       car = { ...car, vin: vinValue };
@@ -2652,6 +3191,7 @@ function renderDetail() {
           item.reservation_count >= POPULAR_AFTER ? el("span", { class: "popular-badge", text: t("oftenReserved") }) : null,
         ]),
         el("h2", { text: productName(item) }),
+        secondaryNameNode(item),
         el("dl", { class: "detail-origin" }, [
           offerItems.length ? el("div", {}, [
             el("dt", { text: t("sellerLabel", sellerNames(offerItems).length) }),
@@ -3121,26 +3661,26 @@ function basketShareBox(entries) {
 
 function basketReserveForm(entries) {
   const phone = el("input", { type: "tel", autocomplete: "tel" });
-  const vin = el("input", { maxlength: "17", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: car.vin || "" });
+  const vin = vinField("basket");
   const note = el("input", { maxlength: "1000", placeholder: t("reserveNoteHint") });
   const status = el("p", { class: "reserve-status", role: "status" });
   const available = entries.filter((entry) => basketOffers.has(entry.offer_id));
   const formNode = el("form", { class: "reserve-form basket-form" }, [
     field(t("reservePhone"), phone),
     hasCar() ? el("p", { class: "reserve-car" }, [`${t("reserveCar")}: `, el("strong", { text: carLabel() })]) : null,
-    field(t("vinLabel"), vin),
+    vin.node,
     field(t("reserveNote"), note),
     el("button", { type: "submit", class: "primary-button", text: t("basketReserveAll", available.length) }),
     status,
   ]);
   formNode.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const vinValue = vin.value.trim().toUpperCase();
-    if (vinValue && !VIN_PATTERN.test(vinValue)) {
-      status.textContent = t("vinInvalid");
-      status.className = "reserve-status is-error";
+    const vinResult = await vin.check();
+    if (vinResult && !vinResult.valid) {
+      vin.input.focus();
       return;
     }
+    const vinValue = vinResult?.vin || cleanVin(vin.input.value);
     let result = null;
     try {
       const response = await postJson("/api/v1/reservations/basket", {

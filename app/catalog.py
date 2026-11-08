@@ -75,7 +75,7 @@ def refresh_product(product: Product) -> None:
         *names,
         product.article_number,
         product.brand.name if product.brand else None,
-        *((category.name_uz, category.name_ru, category.name_en) if category else ()),
+        *((category.name_uz, category.name_uz_cyrl, category.name_ru, category.name_en) if category else ()),
         product.position,
         product.side,
         *(reference.number for reference in product.reference_numbers),

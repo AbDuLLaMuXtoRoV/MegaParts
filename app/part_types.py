@@ -15,6 +15,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Category, Fitment, Product
+from app.normalization import uzbek_cyrillic
 
 
 @dataclass(frozen=True)
@@ -346,7 +347,10 @@ _ORDER = {
 
 
 def ensure_standard_part_types(session: Session) -> int:
-    """Add the standard groups and types the catalog lacks; never touches existing rows."""
+    """Add the standard groups and types the catalog lacks. Existing rows keep their names; only
+    a missing Uzbek Cyrillic name is filled in (machine-made, for review)."""
+    for category in session.scalars(select(Category).where(Category.name_uz_cyrl.is_(None))):
+        category.name_uz_cyrl = uzbek_cyrillic(category.name_uz)
     existing = set(session.scalars(select(Category.id)))
     added = [
         Category(
@@ -355,6 +359,7 @@ def ensure_standard_part_types(session: Session) -> int:
             name_uz=category.name_uz,
             name_ru=category.name_ru,
             name_en=category.name_en,
+            name_uz_cyrl=uzbek_cyrillic(category.name_uz),
             is_leaf=category is not group,
         )
         for group in PART_GROUPS

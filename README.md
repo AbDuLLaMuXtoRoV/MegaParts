@@ -326,6 +326,22 @@ number: references of type `OE` or `OES`), or say it is not known yet.
 - **Buyers and mechanics** can send a code from a part page that has none
   (`POST /api/v1/products/{id}/oem-suggestions`). It is shown only after staff accept it.
 
+## VIN decoder
+
+Built in layers, following the VIN decoder plan; see `docs/vin-decoder.md`. Layer 1 (VIN rules,
+`app/vin.py`) checks every VIN customers type: format, check digit, maker and country from the
+first three characters (NHTSA vPIC's list plus codes it lacks, in `app/data/`), and model year
+where it can be trusted. Every attempt is saved in `vin_lookups`. Layer 2 (`app/vin_cars.py`)
+shows the model and engine for free: from our cache, NHTSA vPIC for US-market cars, or VIN
+patterns customers teach by answering "Is this your car?". Layer 3 (`app/vin_paid.py`) gets the
+exact build from 17vin when a customer asks for it, paid once per car and kept; it is off until
+`VIN17_USER` and `VIN17_PASSWORD` are set. Staff follow all of it on `/admin/vin`. Layer 5
+(`app/crossref.py`, `/admin/crossref`) leads from a part number to every seller's part for it:
+the same number, newer numbers and equivalents, at most two links deep, labelled Original /
+Original, newer number / Equivalent (brand). Layer 6 (`/admin/part-names`) gives each part type
+an Uzbek Cyrillic name next to the Latin, Russian and English ones, for a native speaker to
+review, plus the search words customers type.
+
 ## Buying across sellers
 
 - **Offer order:** in stock first, then fresh lists, preferred suppliers, price, then the

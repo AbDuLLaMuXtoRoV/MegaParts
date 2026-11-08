@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIN · MegaParts</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/catalog.css">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MEGAPARTS</span></a>
+    <nav class="admin-nav" aria-label="Admin"><a href="/admin/catalog">My catalog</a><a href="/admin/search-analytics">Analytics</a><a href="/admin/suppliers">Imports</a><a href="/admin/requests">Requests</a><a href="/admin/oem">OEM codes</a><a href="/admin/crossref">Cross-ref</a><a href="/admin/part-names">Part names</a><a href="/admin/vin" aria-current="page">VIN</a></nav>
+    <div class="topbar-actions"><button type="button" class="logout-button" data-logout>Log out</button></div>
+  </header>
+  <main class="admin-shell">
+    <h1>VIN decoder</h1>
+    <p class="panel-copy">Every VIN customers type, valid or not, and how the car was found: our cache, NHTSA vPIC (free, US-market cars) or our own patterns, which customers teach by answering "Is this your car?". The share found for free should rise every month as the cache and patterns grow.</p>
+    <p id="vin-error" class="error" hidden></p>
+
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">VINs typed this month</span><strong id="metric-entered" class="metric-value">—</strong></div>
+      <div class="metric"><span class="metric-label">Valid</span><strong id="metric-valid" class="metric-value">—</strong></div>
+      <div class="metric"><span class="metric-label">Car found for free</span><strong id="metric-free" class="metric-value">—</strong></div>
+    </div>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Layer 3 · 17vin</p><h2>Paid lookups</h2></div><span id="paid-count" class="count"></span></div>
+      <p id="paid-status" class="panel-copy"></p>
+      <p id="paid-problem" class="error" hidden></p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Month</th><th>Lookups</th><th>Found</th><th>Not in 17vin</th><th>Failed</th><th>Cost (estimate)</th></tr></thead>
+        <tbody id="paid-rows"></tbody>
+      </table></div>
+      <div class="oem-excel" id="paid-balance-row" hidden>
+        <button type="button" id="paid-balance" class="fix-button">Check 17vin balance</button>
+        <span id="paid-balance-text" class="alias-status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">By month</p><h2>How cars were found</h2></div></div>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Month</th><th>Typed</th><th>Valid</th><th>Cache</th><th>vPIC</th><th>Our patterns</th><th>Not found</th><th>Found free</th></tr></thead>
+        <tbody id="month-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Patterns</p><h2>What customers taught</h2></div><span id="pattern-count" class="count"></span></div>
+      <p class="panel-copy">A pattern is VIN positions 1–8 and 10. One customer's answer makes it probable; two agreeing make it confirmed. A "no" takes a vote away.</p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Date</th><th>VIN</th><th>Site showed</th><th>Answer</th><th>Car</th></tr></thead>
+        <tbody id="feedback-rows"></tbody>
+      </table></div>
+    </section>
+
+    <div class="admin-grid">
+      <section class="admin-panel table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Mistakes</p><h2>Why VINs were refused</h2></div></div>
+        <div class="table-wrap"><table class="text-table">
+          <thead><tr><th>Problem</th><th>VINs</th></tr></thead>
+          <tbody id="problem-rows"></tbody>
+        </table></div>
+      </section>
+      <section class="admin-panel table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Missing</p><h2>Maker codes we don't know</h2></div></div>
+        <p class="panel-copy">Add them to <code>app/data/wmi_extra.csv</code>, then run <code>python -m app.vin load-wmi</code>.</p>
+        <div class="table-wrap"><table class="text-table">
+          <thead><tr><th>First 3 characters</th><th>VINs</th></tr></thead>
+          <tbody id="unknown-rows"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+  <script src="/static/admin-session.js"></script>
+  <script src="/static/vin-admin.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.crossref import Match, linked_matches
 from app.models import Brand, Category, Fitment, Product, SupplierOffer, Vehicle
 from app.normalization import normalize_code, normalize_text
 from app.offers import active_sorted_offers, offer_out
@@ -35,6 +36,15 @@ from app.vocabulary import (
     without_unknown_words,
 )
 
+# A typed number found the part: its own number or seller code, or (lower) through a link.
+CODE_SCORES = (
+    "exact_reference",
+    "normalized_reference",
+    "exact_supplier_code",
+    "normalized_supplier_code",
+    "linked_reference",
+)
+
 
 @dataclass(frozen=True)
 class ScoredProduct:
@@ -47,18 +57,12 @@ class ScoredProduct:
     matched_position: bool | None
     matched_side: bool | None
     fitment_match: bool | None
+    # A part the typed number reaches only through a link (layer 5, app/crossref.py).
+    match: Match | None = None
 
     @property
     def priority(self) -> int:
-        if any(
-            key in self.scoring
-            for key in (
-                "exact_reference",
-                "normalized_reference",
-                "exact_supplier_code",
-                "normalized_supplier_code",
-            )
-        ):
+        if any(key in self.scoring for key in CODE_SCORES):
             return 0
         return {"EXACT": 1, "COMPATIBLE": 2, "RELATED": 3}[self.result_group]
 
@@ -98,7 +102,8 @@ def _vehicle_text(product: Product) -> str:
 
 
 def _score(
-    product: Product, query: str, parsed: ParsedQuery, category_text: str = ""
+    product: Product, query: str, parsed: ParsedQuery, category_text: str = "",
+    linked: dict[str, Match] | None = None,
 ) -> ScoredProduct:
     code = normalize_code(query)
     raw = query.strip().casefold()
@@ -131,6 +136,12 @@ def _score(
         parts["exact_supplier_code"] = 165
     elif code and code in sku_codes:
         parts["normalized_supplier_code"] = 150
+    match = (linked or {}).get(product.id)
+    if match is not None and not parts:
+        # Another number for the same part, after every part carrying the typed one.
+        parts["linked_reference"] = 140 - 5 * match.links
+    else:
+        match = None
 
     for term in parsed.product_terms:
         expansions = parsed.product_expansions[term]
@@ -198,15 +209,7 @@ def _score(
             matched_side = False
 
     parts["offer_availability"] = min(len(product.supplier_offers), 5) * 0.1
-    exact_code = any(
-        key in parts
-        for key in (
-            "exact_reference",
-            "normalized_reference",
-            "exact_supplier_code",
-            "normalized_supplier_code",
-        )
-    )
+    exact_code = any(key in parts for key in CODE_SCORES)
     product_match = len(matched_product_terms) == len(parsed.product_terms)
     brand_match = parsed.brand is None or parts.get("brand") == 30
     vehicle_match = parsed.vehicle is None or matched_vehicle is True
@@ -243,6 +246,7 @@ def _score(
         matched_position=matched_position,
         matched_side=matched_side,
         fitment_match=matched_vehicle,
+        match=match,
     )
 
 
@@ -256,13 +260,16 @@ def _loading_options():
     )
 
 
-def _candidate_condition(parsed: ParsedQuery, code: str, category_texts: dict[str, str]):
+def _candidate_condition(
+    parsed: ParsedQuery, code: str, category_texts: dict[str, str], linked: dict | None = None
+):
     conditions = []
     if code:
         conditions.append(
             or_(
                 Product.reference_numbers.any(normalized_number=code),
                 Product.supplier_offers.any(normalized_supplier_sku=code),
+                *([Product.id.in_(linked)] if linked else []),
             )
         )
 
@@ -322,7 +329,9 @@ def _rank(
     if not parsed.normalized and not code and not filter_applied and not category_ids:
         return parsed, [], False
 
-    condition = _candidate_condition(parsed, code, vocabulary.category_texts)
+    # A part number also finds the same part under other numbers (layer 5).
+    linked = linked_matches(session, parsed.reference) if parsed.reference else {}
+    condition = _candidate_condition(parsed, code, vocabulary.category_texts, linked)
     stmt = select(Product).where(Product.is_searchable.is_(True)).options(*_loading_options())
     if filter_applied:
         stmt = stmt.where(fits_vehicles(vehicle_ids))
@@ -356,7 +365,7 @@ def _rank(
         )
 
     scored = [
-        _score(product, query, parsed, vocabulary.category_texts.get(product.category_id, ""))
+        _score(product, query, parsed, vocabulary.category_texts.get(product.category_id, ""), linked)
         for product in products
     ]
     if fuzzy_fallback:
@@ -583,6 +592,8 @@ def _product_search_out(item: ScoredProduct, reservation_count: int = 0) -> Prod
         reservation_count=reservation_count,
         quality=quality_tier(item.product),
         country_of_origin=item.product.country_of_origin,
+        match=item.match.kind if item.match else None,
+        match_path=item.match.path if item.match else [],
     )
 
 

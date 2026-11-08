@@ -33,6 +33,7 @@ from app.auth import (
 )
 from app.catalog_admin import router as catalog_admin_router
 from app.config import get_settings
+from app.crossref import router as crossref_router
 from app.database import get_session
 from app.models import (
     Brand,
@@ -53,6 +54,7 @@ from app.models import (
     SupplierOffer,
     Vehicle,
 )
+from app.names_admin import router as names_router
 from app.normalization import normalize_text, sanitize_query
 from app.oem import public_router as oem_public_router
 from app.oem import router as oem_router
@@ -113,6 +115,11 @@ from app.search_vocabulary import PRODUCT_SYNONYMS, VEHICLE_ALIASES
 from app.seo import part_page, robots, sitemap
 from app.shop import basket_offers, create_basket, job_lists, sellers_directory
 from app.supplier_import import import_supplier_workbook
+from app.vin import router as vin_router
+from app.vin_cars import admin_router as vin_admin_router
+from app.vin_cars import router as vin_car_router
+from app.vin_paid import admin_router as vin_paid_admin_router
+from app.vin_paid import router as vin_paid_router
 
 settings = get_settings()
 app = FastAPI(title="MegaParts Catalog API", version="0.2.0")
@@ -122,6 +129,13 @@ login_throttle = LoginThrottle()
 app.include_router(catalog_admin_router)
 app.include_router(oem_router)
 app.include_router(oem_public_router)
+app.include_router(crossref_router)
+app.include_router(names_router)
+app.include_router(vin_router)
+app.include_router(vin_car_router)
+app.include_router(vin_admin_router)
+app.include_router(vin_paid_router)
+app.include_router(vin_paid_admin_router)
 
 
 @app.middleware("http")
@@ -1199,6 +1213,21 @@ def delete_search_alias(alias_id: int, session: Annotated[Session, Depends(get_s
         raise HTTPException(status_code=404, detail="Alias not found")
     session.delete(record)
     session.commit()
+
+
+@app.get("/admin/vin", include_in_schema=False)
+def admin_vin_page() -> FileResponse:
+    return FileResponse(static_dir / "vin-admin.html")
+
+
+@app.get("/admin/crossref", include_in_schema=False)
+def admin_crossref_page() -> FileResponse:
+    return FileResponse(static_dir / "crossref-admin.html")
+
+
+@app.get("/admin/part-names", include_in_schema=False)
+def admin_part_names_page() -> FileResponse:
+    return FileResponse(static_dir / "names-admin.html")
 
 
 @app.get("/admin/oem", include_in_schema=False)
