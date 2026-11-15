@@ -172,6 +172,26 @@ def test_local_cars_are_chosen_from_the_sites_list(client, engine) -> None:
     assert (neighbour["source"], neighbour["model"], neighbour["site_car"]["vehicle_id"]) == ("PATTERN", "Nexia", "V-00004")
 
 
+def test_the_vin_list_decodes_local_cars(client, engine) -> None:
+    rows = vin_cars.read_pattern_seed()
+    assert rows and all(len(row["key"]) == 9 and row["votes"] >= 1 and row["sources"] == "FILE" for row in rows)
+    with Session(engine) as session:
+        vehicles = set(session.scalars(select(Vehicle.id)))
+        # As the migration loads it: generations the catalogue lacks are left to the model.
+        session.add_all(VdsPattern(**row | {"vehicle_id": row["vehicle_id"] if row["vehicle_id"] in vehicles else None})
+                        for row in rows)
+        session.commit()
+    # A 2020 Damas not in the list: three Damas of that pattern and year were.
+    damas = car(client, "XWB7T12YDLP000123")
+    assert (damas["source"], damas["confidence"], damas["make"], damas["model"], damas["model_year"]) == (
+        "PATTERN", "CONFIRMED", "Daewoo", "Damas", 2020)
+    nexia = car(client, "XWB3L32BDAA000001")
+    assert (nexia["model"], str(nexia["engine_l"]), nexia["site_car"]["vehicle_id"]) == ("Nexia", "1.5", "V-00004")
+    # A newer Cobalt than the list has: the same positions 1–8, so probably a Cobalt.
+    cobalt = car(client, "XWBJF69VEPA000001")
+    assert (cobalt["model"], cobalt["confidence"]) == ("Cobalt", "LIKELY")
+
+
 def test_vpic_out_of_reach_is_asked_again_later(client, monkeypatch) -> None:
     monkeypatch.setattr(vin_cars, "fetch_vpic", lambda number: None)
     assert car(client, HONDA)["found"] is False

@@ -1,5 +1,5 @@
 code,make,manufacturer,country,vehicle_type,source,note
-XWB,"Chevrolet, Daewoo, Ravon",UzAuto Motors (GM Uzbekistan),UZ,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
+XWB,"Chevrolet, Daewoo, Ravon",UzAuto Motors (GM Uzbekistan),UZ,Passenger Car,MANUAL,"Not in vPIC. Confirmed by 51 real UzAuto VINs (Chevrolet VIN list, November 2026)."
 LVV,Chery,Chery Automobile,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
 LFV,Volkswagen,FAW-Volkswagen,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.
 LSV,Volkswagen,SAIC Volkswagen,CN,Passenger Car,MANUAL,Not in vPIC. Confirm against real VINs.

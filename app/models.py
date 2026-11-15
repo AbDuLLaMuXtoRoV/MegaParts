@@ -707,7 +707,7 @@ class VdsPattern(Base):
     year_to: Mapped[int | None] = mapped_column(Integer)
     vehicle_id: Mapped[str | None] = mapped_column(ForeignKey("vehicles.id", ondelete="SET NULL"))
     votes: Mapped[int] = mapped_column(Integer, default=0)
-    # Where the votes came from: CUSTOMER, MANUAL, PAID.
+    # Where the votes came from: CUSTOMER, MANUAL, PAID, FILE (a VIN list, app/data/vds_seed.csv).
     sources: Mapped[str | None] = mapped_column(String(100))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

@@ -76,6 +76,21 @@ For a valid VIN the site looks for the car in three places, cheapest first:
    the customer's own answer becomes a vote for their car. One vote shows the car as *probable*,
    two or more as *confirmed*. One answer per pattern per visitor counts.
 
+   **VIN lists** vote too (source `FILE`). `app/data/vds_seed.csv` holds the patterns of the
+   *Vin Codes of Chevrolet Models* list (70 VINs, last saved January 2021; given to us in November
+   2026): 54 patterns from 65 VINs, one vote per VIN, each with its site generation where the
+   catalogue has it. Migration `20261115_0018` loads it. Only the patterns are in the repository;
+   the VINs themselves are in a private answer key kept outside it. The list covers Cobalt, Spark,
+   Nexia 1/2/3, Damas, Labo, Matiz, Gentra and Lacetti (`XWB`), and Captiva, Malibu, Orlando,
+   Tracker and Impala (`KL1`). Five rows were left out because the label contradicts the VIN and
+   the other rows (a "Damas VAN" and two "Ravon 3" with the Nexia 2 code `3L32`, a "Gentra" with
+   the Lacetti 1.8 code `5M31`, an "Epica" with a Captiva VIN). The list's two sheets ("Correct"
+   and "Wrong" VIN codes) don't say what "wrong" meant, but the "Wrong" sheet's labels agree with
+   the "Correct" sheet wherever both have the same pattern.
+
+   vPIC is asked before the patterns, and it reads some GM Korea export VINs as US models: the
+   2010–2011 Captiva (`KL1FC6BG`, `KL1FC6CC`) comes back as a clean "Chevrolet Camaro".
+
 When nothing knows the model, the card shows what layer 1 found and lets the customer pick: one
 tap on the car already chosen (if the VIN's maker makes it), the site's cars of that maker with
 the most parts first (Nexia, Damas, Lacetti… for UzAuto `XWB`), or make, model and year typed in.

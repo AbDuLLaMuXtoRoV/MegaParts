@@ -9,7 +9,8 @@ B. NHTSA vPIC, free, for cars built for the US market (the US auction imports). 
    Its answer is kept either way, so vPIC is asked once per VIN.
 C. vds_patterns: VIN positions 1–8 plus 10 → model and engine. Customers fill it: "Is this
    your car?" — yes confirms a pattern, no plus the car they choose adds one. One source is
-   LIKELY, two or more agreeing are CONFIRMED. Paid lookups (layer 3, app/vin_paid.py) vote too.
+   LIKELY, two or more agreeing are CONFIRMED. Paid lookups (layer 3, app/vin_paid.py) vote too,
+   and so do VIN lists staff are given (app/data/vds_seed.csv, loaded by a migration).
 
 When nothing knows the model, the customer tells us, and the next car with the same pattern is
 decoded from that.
@@ -17,6 +18,7 @@ decoded from that.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import urllib.request
@@ -34,7 +36,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_session
 from app.models import Fitment, VdsPattern, Vehicle, VinCar, VinFeedback, VinLookup
-from app.vin import VPIC_API, VPIC_COUNTRIES, VinResult, decode, display_name
+from app.vin import DATA_DIR, VPIC_API, VPIC_COUNTRIES, VinResult, decode, display_name
 
 VPIC_TIMEOUT = 8
 # What vPIC returns that we keep (the plan's list).
@@ -275,6 +277,23 @@ def identify(session: Session, result: VinResult, *, use_vpic: bool = True,
 
 
 # ---------- Learning from customers ----------
+
+
+SEED_FILE = DATA_DIR / "vds_seed.csv"
+
+
+def read_pattern_seed() -> list[dict]:
+    """Patterns from VIN lists staff were given, as vds_patterns rows (source FILE): positions
+    1–8 plus 10, the car, its site generation, and how many VINs in the lists showed it (votes).
+    Only the patterns are kept in the repository, not the VINs."""
+    with SEED_FILE.open(encoding="utf-8", newline="") as handle:
+        return [
+            {"key": row["key"], "make": row["make"], "model": row["model"],
+             "engine_l": Decimal(row["engine_l"]) if row["engine_l"] else None,
+             "year_from": int(row["year"]), "year_to": int(row["year"]),
+             "vehicle_id": row["vehicle_id"] or None, "votes": int(row["votes"]), "sources": "FILE"}
+            for row in csv.DictReader(handle)
+        ]
 
 
 def learn(session: Session, vin: str, car: dict, source: str, *, vote: bool = True) -> VdsPattern:
