@@ -10,6 +10,10 @@ from app.vin import accepted_vin
 class ReferenceOut(BaseModel):
     number: str
     type: str
+    # Checked: an OEM code staff or the parts catalogue file confirmed for this part.
+    verified: bool = False
+    # Set on analogs: another brand's article for the same part.
+    brand: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -149,6 +153,15 @@ class VehicleFilterOut(BaseModel):
     vehicle_ids: list[str]
 
 
+class CataloguePartOut(BaseModel):
+    """A typed OEM code no part on the site has, described by the parts catalogue file."""
+
+    code: str
+    category: CategoryOut | None = None
+    part_types: list[str] = Field(default_factory=list)
+    cars: list[str] = Field(default_factory=list)
+
+
 class SearchResponse(BaseModel):
     query: str
     normalized_query: str
@@ -162,6 +175,8 @@ class SearchResponse(BaseModel):
     brand_facets: list[BrandFacetOut] = Field(default_factory=list)
     quality_counts: dict[str, int] = Field(default_factory=dict)
     items: list[ProductSearchResult]
+    # The typed code is a real part we do not have yet: what it is, so the buyer knows.
+    catalogue_part: CataloguePartOut | None = None
     search_event_id: int | None = None
     search_debug: dict | None = None
     parsed_query_internal: dict = Field(default_factory=dict, exclude=True)
@@ -593,6 +608,11 @@ class PriceListImportOut(BaseModel):
     rows_without_car: int
     cars_created: list[str]
     unrecognised: list[str]
+    # The OEM check (app.oem_reference): codes the catalogue file confirmed, new parts held
+    # as DRAFT because the file gives their code to another part, and listed parts flagged so.
+    oem_confirmed: int = 0
+    oem_held: int = 0
+    oem_flagged: int = 0
 
 
 class JobPartOut(BaseModel):

@@ -155,7 +155,8 @@ def basket_offers(session: Session, offer_ids: list[int]) -> list[BasketOfferOut
             name_en=offer.product.name_en,
             brand=offer.product.brand,
             category=offer.product.category,
-            reference_numbers=[ref.number for ref in offer.product.reference_numbers],
+            reference_numbers=[ref.number for ref in offer.product.reference_numbers
+                               if ref.brand is None],
         )
         for offer in offers
         if offer.supplier.is_active

@@ -326,6 +326,62 @@ number: references of type `OE` or `OES`), or say it is not known yet.
 - **Buyers and mechanics** can send a code from a part page that has none
   (`POST /api/v1/products/{id}/oem-suggestions`). It is shown only after staff accept it.
 
+### OEM check against a parts catalogue file
+
+`app/oem_reference.py` checks sellers' OEM codes against a parts catalogue file collected
+from AUTODOC (sheet `Parts`: part type, brand, article, the GM/Daewoo/Ravon OE codes and the
+engine versions each part fits). AUTODOC states its data comes from TecAlliance, so the file
+is not in the repository. Load it, which replaces the previous file and checks the parts
+already listed:
+
+```bash
+python -m app.oem_reference load chevrolet_uzbekistan_parts_catalogue_lastt.xlsx
+python -m app.oem_reference check --dry-run   # check again, report only
+```
+
+What collecting left around a code is dropped ("SGM) (95025848", "96 273 708 (10x)"), and
+Chevrolet/Daewoo codes the collector put in the other makes' column (a stray bracket in
+autodoc's maker label: "BUICK SGM), CHEVROLET, DAEWOO (96561754") are read as well.
+
+Every price-list row with an OE code is then compared with the file's part types for that
+code (the file's 1,000 types are read into our categories; kits are never compared):
+
+- **Confirmed** (same kind of part): the code is marked checked (`verified`, `AUTODOC`), and
+  the part gets the file's analog numbers (other brands' articles, `AFTERMARKET` with their
+  brand, so search finds the part by them; folded on the part page) and its cars. A car
+  needs half of the file's matching parts, and at least two, to list it. Only engine
+  versions sold here are read as our cars (`ENGINE_CARS`).
+- **Wrong** (the file gives the code to another kind of part): a new part is saved as
+  `DRAFT`, hidden from buyers, with a review note in the catalog editor; staff fix it and
+  set it `ACTIVE`. A part already on the site keeps showing and gets the note.
+- **Not in the file:** nothing changes.
+
+A buyer who searches for a code the file knows but no part on the site has (whatever car or
+part type is chosen) is told what the part is (our part type, the file's name for it, the
+cars it fits) and that we do not have it yet (`catalogue_part` in the search answer).
+
+### OEM corrections file
+
+`app/oem_corrections.py` applies a file of sellers' rows whose OEM codes were checked on
+autodoc.parts (sheet `All parts`: the seller's file and row, the seller's code, the correct
+code and how it was found). Rows are matched to parts by the seller's row and part name; if
+more than 5% do not match (the lists were uploaded again since), nothing is changed.
+
+```bash
+python -m app.oem_corrections Ehtiyot_qismlar_OEM_tuzatilgan_v3.xlsx --dry-run   # report only
+python -m app.oem_corrections Ehtiyot_qismlar_OEM_tuzatilgan_v3.xlsx
+```
+
+- Codes autodoc confirmed, fixed codes and codes found through the seller's article are
+  added; they are marked checked only when the parts catalogue file or autodoc's part type
+  agrees with ours. A disagreement leaves a review note instead.
+- A wrong seller code is removed from that part (a note says what it is and the right
+  code); a typo of the right code (a lost leading 0) stays as the seller's code.
+- Codes found only by car model go to Admin → OEM codes as suggestions for staff.
+- A part merged from different parts' rows gets no codes, only a note to split it.
+
+Running the same file again changes nothing.
+
 ## VIN decoder
 
 Built in layers, following the VIN decoder plan; see `docs/vin-decoder.md`. Layer 1 (VIN rules,

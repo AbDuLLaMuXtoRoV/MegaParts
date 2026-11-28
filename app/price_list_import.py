@@ -42,6 +42,7 @@ from app.models import (
 )
 from app.normalization import normalize_code, normalize_text
 from app.oem import split_numbers, valid_oem
+from app.oem_reference import OemReference, apply_confirmed, flag_wrong
 from app.part_names import PartName, display_names, latin_upper, part_numbers, read_part_name
 from app.part_types import ensure_standard_part_types
 from app.price_list_reader import PriceRow, parse_price_list, promo, warranty
@@ -270,6 +271,10 @@ class ImportResult:
     vehicles_created: list[str] = field(default_factory=list)
     unrecognised: list[str] = field(default_factory=list)
     without_car: int = 0
+    # The OEM check against the parts catalogue file (app.oem_reference).
+    oem_confirmed: int = 0
+    oem_held: int = 0
+    oem_flagged: int = 0
 
 
 # A maker's article typed into the brand column ("KOS-1101"): the letters are the brand.
@@ -448,7 +453,9 @@ class _Catalog:
                 {attribute.attribute_code: attribute.value for attribute in product.attributes}
             )
             for reference in product.reference_numbers:
-                if reference.type != "SUPPLIER_SKU":
+                # Another brand's article (an analog the OEM check added) is not this part's.
+                analog = reference.number_brand_id not in (None, product.brand_id)
+                if reference.type != "SUPPLIER_SKU" and not analog:
                     self.by_number[(product.brand_id, reference.normalized_number)].append(product)
             if _creator(product) is not None:
                 self.by_name[self.name_key(product.brand_id, product.name, product.fitments)].append(
@@ -528,6 +535,7 @@ def import_price_list(
     ensure_standard_part_types(session)
     catalog = _Catalog(session)
     cars = VehicleIndex(session)
+    reference = OemReference(session)
     offers = {
         offer.product_id: offer
         for offer in session.scalars(
@@ -673,6 +681,23 @@ def import_price_list(
                             confidence="LOW")
                 )
                 fitted.add(vehicle_id)
+
+        # The OEM check: the file confirms the seller's code, or says it is another part's.
+        oe_numbers = [number for number in numbers if number_kind(number, oem, brand_name) == "OE"]
+        # A new part's category_id is only filled in when it is saved.
+        verdict = reference.check(oe_numbers, product.category.id if product.category else None)
+        if verdict.status == "CONFIRMED":
+            apply_confirmed(product, verdict, catalog.brand, received_at)
+            result.oem_confirmed += 1
+        elif verdict.status == "WRONG":
+            held = match_status == "NEW_PRODUCT"
+            if held:
+                product.status = "DRAFT"  # hidden from buyers until staff approve it
+                result.oem_held += 1
+            else:
+                result.oem_flagged += 1
+            flag_wrong(session, product, verdict, held=held, supplier=supplier.name,
+                       raw_name=row.name)
         for reason in reviews:
             _review(session, raw_id, supplier, product, row, name_uz, reason)
 
@@ -851,7 +876,9 @@ def main() -> None:
                 f"{result.offers_created} new offers, {result.offers_updated} updated, "
                 f"{result.offers_closed} closed, {result.without_car} without a car, "
                 f"{len(result.unrecognised)} unrecognised names; new cars: "
-                f"{', '.join(result.vehicles_created) or 'none'}"
+                f"{', '.join(result.vehicles_created) or 'none'}; OEM check: "
+                f"{result.oem_confirmed} confirmed, {result.oem_held} held for review, "
+                f"{result.oem_flagged} flagged"
             )
         session.commit()
 

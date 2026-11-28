@@ -1024,6 +1024,9 @@ def import_supplier_price_list(
         rows_without_car=result.without_car,
         cars_created=result.vehicles_created,
         unrecognised=sorted(set(result.unrecognised))[:100],
+        oem_confirmed=result.oem_confirmed,
+        oem_held=result.oem_held,
+        oem_flagged=result.oem_flagged,
     )
 
 

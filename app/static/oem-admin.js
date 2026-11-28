@@ -91,7 +91,7 @@ async function loadSuggestions() {
     return el("tr", {}, [
       el("td", { text: date(row.created_at) }),
       el("td", {}, [partLink(row.product_id, row.product_name), el("div", { class: "oem-sub", text: row.product_id })]),
-      el("td", { class: "mono", text: row.number }),
+      el("td", {}, [el("div", { class: "mono", text: row.number }), row.note ? el("div", { class: "oem-sub", text: row.note }) : null]),
       el("td", { class: "mono", text: row.oem.map((item) => item.number).join(", ") || "—" }),
       actions,
     ]);

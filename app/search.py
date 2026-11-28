@@ -4,12 +4,13 @@ from collections import Counter
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, exists, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.crossref import Match, linked_matches
 from app.models import Brand, Category, Fitment, Product, SupplierOffer, Vehicle
 from app.normalization import normalize_code, normalize_text
+from app.oem_reference import known_part
 from app.offers import active_sorted_offers, offer_out
 from app.part_types import fits_vehicles
 from app.product_context import (
@@ -21,6 +22,7 @@ from app.product_context import (
 from app.query_parser import ParsedQuery, parse_query
 from app.schemas import (
     BrandFacetOut,
+    CataloguePartOut,
     CategoryOut,
     ProductDetail,
     ProductSearchResult,
@@ -392,6 +394,40 @@ def _rank(
     return parsed, ranked, filter_applied
 
 
+def _on_site(session: Session, code: str, number: str) -> bool:
+    """Whether a part buyers can see has this number, ignoring the car and part type chosen."""
+    has_number = or_(
+        Product.reference_numbers.any(normalized_number=code),
+        Product.supplier_offers.any(normalized_supplier_sku=code),
+    )
+    if session.scalar(select(exists().where(Product.is_searchable.is_(True), has_number))):
+        return True
+    linked = linked_matches(session, number)
+    return bool(linked) and bool(session.scalar(select(exists().where(
+        Product.is_searchable.is_(True), Product.id.in_(linked)
+    ))))
+
+
+def _catalogue_part(
+    session: Session, parsed: ParsedQuery, ranked: list[ScoredProduct]
+) -> CataloguePartOut | None:
+    """A typed OEM code the catalogue file knows but no part on the site has."""
+    if not parsed.reference or any(
+        key in item.scoring for item in ranked for key in CODE_SCORES
+    ):
+        return None
+    known = known_part(session, parsed.reference)
+    if known is None or _on_site(session, normalize_code(parsed.reference), parsed.reference):
+        return None
+    category = session.get(Category, known.category_id) if known.category_id else None
+    return CataloguePartOut(
+        code=known.code,
+        category=CategoryOut.model_validate(category) if category else None,
+        part_types=known.part_types,
+        cars=known.cars,
+    )
+
+
 def search_products(
     session: Session,
     query: str,
@@ -409,6 +445,7 @@ def search_products(
 ) -> SearchResponse:
     vocabulary = load_vocabulary(session)
     parsed, ranked, filter_applied = _rank(session, query, vocabulary, vehicle_ids, category_ids)
+    catalogue_part = _catalogue_part(session, parsed, ranked)
     corrected_query = None
     # Only weak result sets (nothing, or RELATED/fuzzy guesses) are worth replacing.
     if spellcheck and parsed.normalized and not any(item.priority <= 2 for item in ranked):
@@ -512,6 +549,7 @@ def search_products(
         ],
         quality_counts=dict(quality_counts),
         items=items,
+        catalogue_part=catalogue_part,
         search_debug=debug,
         parsed_query_internal=parsed.public_dict(),
         result_group_distribution_internal=group_distribution,

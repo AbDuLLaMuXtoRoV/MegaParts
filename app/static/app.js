@@ -840,6 +840,11 @@ Object.assign(STRINGS.uz, {
   refTypeAFTERMARKET: "Ishlab chiqaruvchi artikuli",
   refTypeSUPPLIER_SKU: "Sotuvchi kodi",
   refTypeEAN: "Shtrix-kod (EAN)",
+  oemChecked: "✓ tekshirilgan",
+  oemCheckedHint: "Tekshirilgan: bu raqam aynan shu detalniki ekani tasdiqlangan",
+  analogsTitle: "Analoglar — boshqa brendlarning raqamlari",
+  cataloguePartFits: "Mos mashinalar",
+  cataloguePartMissing: "Bu detal hozircha bazamizda yo‘q.",
   viewCards: "Kartochkalar",
   viewTable: "Jadval",
   colNumber: "Raqam",
@@ -928,11 +933,11 @@ Object.assign(STRINGS.uz, {
   sellerOpen: "Sotuvchi sahifasi",
   sellerLastList: (date) => `Oxirgi ro‘yxat: ${date}`,
   sellTitle: "MegaParts’da soting",
-  sellLead: "Ehtiyot qismlar do‘koningiz bormi? Ariza qoldiring — narxlar ro‘yxatingizni (Excel) qabul qilib, 24 soat ichida joylaymiz. Joylash bepul.",
+  sellLead: "Ehtiyot qismlar do‘koningiz bormi? Ariza qoldiring — narxlar ro‘yxatingizni istalgan formatda qabul qilib, 24 soat ichida joylaymiz. Joylash bepul.",
   sellPoints: [
     "Xaridorlar detallaringizni mashinasi bo‘yicha topadi",
     "Buyurtmalar telefon va Telegram orqali keladi, oldindan to‘lovsiz",
-    "Excel ro‘yxatingiz istalgan ko‘rinishda bo‘lishi mumkin — o‘zimiz tartiblaymiz",
+    "Ma’lumotlaringiz istalgan formatda bo‘lishi mumkin — o‘zimiz tartiblaymiz",
   ],
   sellBusiness: "Do‘kon nomi",
   sellContact: "Ismingiz",
@@ -1004,6 +1009,11 @@ Object.assign(STRINGS.ru, {
   refTypeAFTERMARKET: "Артикул производителя",
   refTypeSUPPLIER_SKU: "Код продавца",
   refTypeEAN: "Штрихкод (EAN)",
+  oemChecked: "✓ проверен",
+  oemCheckedHint: "Проверен: подтверждено, что номер именно этой детали",
+  analogsTitle: "Аналоги — номера других брендов",
+  cataloguePartFits: "Подходит для",
+  cataloguePartMissing: "Этой детали пока нет в нашей базе.",
   viewCards: "Карточки",
   viewTable: "Таблица",
   colNumber: "Номер",
@@ -1092,11 +1102,11 @@ Object.assign(STRINGS.ru, {
   sellerOpen: "Страница продавца",
   sellerLastList: (date) => `Последний прайс: ${date}`,
   sellTitle: "Продавайте на MegaParts",
-  sellLead: "У вас магазин запчастей? Оставьте заявку — примем ваш прайс (Excel) и разместим за 24 часа. Размещение бесплатное.",
+  sellLead: "У вас магазин запчастей? Оставьте заявку — примем ваш прайс в любом формате и разместим за 24 часа. Размещение бесплатное.",
   sellPoints: [
     "Покупатели находят ваши детали по своей машине",
     "Заказы приходят по телефону и в Telegram, без предоплаты",
-    "Прайс в Excel может быть в любом виде — мы сами его разберём",
+    "Данные могут быть в любом формате — мы сами их разберём",
   ],
   sellBusiness: "Название магазина",
   sellContact: "Ваше имя",
@@ -1168,6 +1178,11 @@ Object.assign(STRINGS.en, {
   refTypeAFTERMARKET: "Maker’s article",
   refTypeSUPPLIER_SKU: "Seller code",
   refTypeEAN: "Barcode (EAN)",
+  oemChecked: "✓ checked",
+  oemCheckedHint: "Checked: this number is confirmed for this part",
+  analogsTitle: "Analogs — other brands’ numbers",
+  cataloguePartFits: "Fits",
+  cataloguePartMissing: "We don’t have this part in our catalogue yet.",
   viewCards: "Cards",
   viewTable: "Table",
   colNumber: "Number",
@@ -1256,11 +1271,11 @@ Object.assign(STRINGS.en, {
   sellerOpen: "Seller page",
   sellerLastList: (date) => `Latest list: ${date}`,
   sellTitle: "Sell on MegaParts",
-  sellLead: "Run a parts shop? Send an application — we take your Excel price list and put it online within 24 hours. Listing is free.",
+  sellLead: "Run a parts shop? Send an application — we take your price list in any format and put it online within 24 hours. Listing is free.",
   sellPoints: [
     "Buyers find your parts by their car",
     "Orders come by phone and Telegram, with no prepayment",
-    "Your Excel list can be in any layout — we sort it out",
+    "Your data can come in any format — we sort it out",
   ],
   sellBusiness: "Shop name",
   sellContact: "Your name",
@@ -2508,15 +2523,31 @@ function renderSpelling() {
   );
 }
 
+// A typed OEM code the parts catalogue file knows, but no part on the site has yet.
+function cataloguePartCard(part) {
+  const name = localName(part.category) || part.part_types[0];
+  return el("section", { class: "catalogue-part" }, [
+    el("p", { class: "oem-label", text: `OEM ${part.code}` }),
+    name ? el("h3", { text: name }) : null,
+    // Our part type can be broad ("Sensors"); the catalogue's own name says which one.
+    part.category && part.part_types.length ? el("p", { class: "muted", text: part.part_types.join(" · ") }) : null,
+    part.cars.length ? el("p", {}, [`${t("cataloguePartFits")}: `, el("strong", { text: part.cars.join(", ") })]) : null,
+    el("p", { class: "catalogue-part-missing", text: t("cataloguePartMissing") }),
+  ]);
+}
+
 function renderNoResults() {
   const browsing = !state.query && state.category;
+  // The card above already says what the part is and that it is not here, with any filter.
+  const known = Boolean(lastResponse.catalogue_part);
   const actions = [];
-  if (state.query && state.category) actions.push(el("button", { type: "button", class: "primary-button", text: t("searchAllSections"), onclick: () => navigate({ category: "" }) }));
-  if (lastResponse.vehicle_filter) actions.push(el("button", { type: "button", class: "secondary-button", text: t("searchWithoutCar"), onclick: () => setCar({}) }));
+  if (state.query && state.category && !known) actions.push(el("button", { type: "button", class: "primary-button", text: t("searchAllSections"), onclick: () => navigate({ category: "" }) }));
+  if (lastResponse.vehicle_filter && !known) actions.push(el("button", { type: "button", class: "secondary-button", text: t("searchWithoutCar"), onclick: () => setCar({}) }));
   actions.push(el("button", { type: "button", class: "secondary-button", text: t("browseSections"), onclick: () => showHome() }));
-  noResults.replaceChildren(
-    el("h3", { text: browsing ? t("emptySectionTitle") : t("noResultsTitle") }),
-    el("p", { text: browsing ? t("emptySectionText") : t("noResultsText") }),
+  fill(
+    noResults,
+    known ? null : el("h3", { text: browsing ? t("emptySectionTitle") : t("noResultsTitle") }),
+    known ? null : el("p", { text: browsing ? t("emptySectionText") : t("noResultsText") }),
     el("div", { class: "no-results-actions" }, actions),
     requestPanel(state.query || localName(lookupCategory(state.category))),
   );
@@ -2544,6 +2575,9 @@ function renderResults() {
   renderShopFilters();
   $("#results-layout").classList.toggle("no-side", !typeFilter.childElementCount && shopFilters.hidden);
   renderSpelling();
+  const knownSlot = $("#catalogue-part");
+  knownSlot.hidden = !data.catalogue_part;
+  fill(knownSlot, data.catalogue_part ? cataloguePartCard(data.catalogue_part) : null);
 
   results.replaceChildren();
   renderLayoutToggle();
@@ -2645,8 +2679,9 @@ function verdictNode(verdict, compact = false) {
 // The number professionals search by: the carmaker's (OEM) first, then the part maker's;
 // a seller's own code only when there is nothing else.
 const NUMBER_ORDER = ["OE", "OES", "AFTERMARKET", "EAN", "SUPPLIER_SKU"];
-const sortedNumbers = (item) => [...(item.reference_numbers || [])]
+const sortedNumbers = (item) => (item.reference_numbers || []).filter((ref) => !ref.brand)
   .sort((a, b) => NUMBER_ORDER.indexOf(a.type) - NUMBER_ORDER.indexOf(b.type));
+const analogNumbers = (item) => (item.reference_numbers || []).filter((ref) => ref.brand);
 // A part is described by the company that sells it first, then the brand that made it.
 const sellerNames = (offers) => [...new Set((offers || []).map((offer) => supplierLabel(offer.supplier)))];
 const sellerText = (offers, max = 2) => {
@@ -2657,6 +2692,8 @@ const sellerText = (offers, max = 2) => {
 // Every part shows its OEM (carmaker's) code, or says it is not known yet.
 const isOem = (ref) => ref.type === "OE" || ref.type === "OES";
 const oemNumbers = (item) => sortedNumbers(item).filter(isOem).map((ref) => ref.number);
+const oemChecked = (item) => sortedNumbers(item).some((ref) => isOem(ref) && ref.verified);
+const checkedMark = () => el("span", { class: "oem-checked", title: t("oemCheckedHint"), text: t("oemChecked") });
 const otherNumber = (item) => sortedNumbers(item).find((ref) => !isOem(ref));
 
 function oemCell(item) {
@@ -2683,7 +2720,7 @@ function oemBlock(item) {
       },
     });
     return el("div", { class: "oem-block" }, [
-      el("div", { class: "oem-row" }, [...head, ...oem.map((number) => el("strong", { class: "mono oem-number", text: number })), copy, status]),
+      el("div", { class: "oem-row" }, [...head, ...oem.map((number) => el("strong", { class: "mono oem-number", text: number })), oemChecked(item) ? checkedMark() : null, copy, status]),
       help,
     ]);
   }
@@ -2858,7 +2895,7 @@ const telegramLink = (handle, text) => {
 const sellerMessage = (item) => t(
   "tgMessage",
   productName(item),
-  item.reference_numbers.map((ref) => ref.number).join(", ") || "—",
+  sortedNumbers(item).map((ref) => ref.number).join(", ") || "—",
   hasCar() ? carLabel() : t("notGiven"),
   car.vin || t("notGiven"),
 );
@@ -3143,12 +3180,24 @@ function renderDetail() {
     .map(([label, value]) => el("div", { class: "fact" }, [el("span", { text: label }), el("strong", { text: value })]));
 
   // Each number says what it is: the carmaker's, the part maker's, or a seller's own code.
-  const references = item.reference_numbers.length
+  const references = sortedNumbers(item).length
     ? sortedNumbers(item).map((ref) => el("span", { class: `reference is-${ref.type.toLowerCase()}` }, [
       ref.number,
       el("small", { class: "reference-type", text: t(`refType${ref.type}`) || ref.type }),
+      isOem(ref) && ref.verified ? checkedMark() : null,
     ]))
     : [el("p", { class: "muted", text: t("noReferences") })];
+  // Other brands' articles for the same part, from the parts catalogue: folded, as there can be dozens.
+  const analogs = analogNumbers(item);
+  const analogList = analogs.length
+    ? el("details", { class: "analog-list" }, [
+      el("summary", { text: `${t("analogsTitle")} (${analogs.length})` }),
+      el("div", { class: "reference-list" }, analogs.map((ref) => el("span", { class: "reference is-analog" }, [
+        ref.number,
+        el("small", { class: "reference-type", text: ref.brand }),
+      ]))),
+    ])
+    : null;
 
   const fitmentLine = (fitment) => {
     const place = [fitment.position, fitment.side].filter(meaningful).map((value) => t(value) || value).join(" · ");
@@ -3214,7 +3263,7 @@ function renderDetail() {
     qualityChoices(item),
     askSellerBox(item, offerItems),
     facts.length ? el("div", { class: "facts" }, facts) : null,
-    el("section", { class: "detail-section", id: "detail-numbers" }, [el("h3", { text: t("referenceNumbers") }), el("div", { class: "reference-list" }, references)]),
+    el("section", { class: "detail-section", id: "detail-numbers" }, [el("h3", { text: t("referenceNumbers") }), el("div", { class: "reference-list" }, references), analogList]),
     el("section", { class: "detail-section", id: "detail-cars" }, [el("h3", { text: t("fitments") }), el("div", { class: "fitment-list" }, cars)]),
     fitFeedback(item),
     alternatives,

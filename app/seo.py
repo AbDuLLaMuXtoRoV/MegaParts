@@ -32,8 +32,9 @@ _NUMBER_ORDER = ("OE", "OES", "AFTERMARKET", "EAN", "SUPPLIER_SKU")
 
 
 def _numbers(product: ProductDetail) -> list[str]:
+    """The part's own numbers; analogs (other brands' articles) are left out."""
     ranked = sorted(
-        product.reference_numbers,
+        (ref for ref in product.reference_numbers if not ref.brand),
         key=lambda ref: _NUMBER_ORDER.index(ref.type) if ref.type in _NUMBER_ORDER else 99,
     )
     return [ref.number for ref in ranked]

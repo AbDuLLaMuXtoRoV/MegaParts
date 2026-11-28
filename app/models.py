@@ -218,7 +218,16 @@ class ReferenceNumber(Base):
 
     product: Mapped[Product] = relationship(back_populates="reference_numbers")
     source_supplier: Mapped[Supplier | None] = relationship()
-    number_brand: Mapped[Brand | None] = relationship()
+    # Loaded with the numbers: part pages show each analog's brand.
+    number_brand: Mapped[Brand | None] = relationship(lazy="selectin")
+
+    @property
+    def brand(self) -> str | None:
+        """The maker of an analog: another brand's article for the same part. None for the
+        part's own numbers and for carmaker numbers."""
+        if self.number_brand_id is None or self.number_brand_id == self.product.brand_id:
+            return None
+        return self.number_brand.name if self.number_brand else None
 
 
 class Vehicle(Base):
@@ -604,6 +613,8 @@ class OemSuggestion(Base):
     )
     number: Mapped[str] = mapped_column(String(200))
     normalized_number: Mapped[str] = mapped_column(String(200), index=True)
+    # Why the code was offered, for a code from a file ("matched by car model; other codes…").
+    note: Mapped[str | None] = mapped_column(Text)
     # NEW -> ACCEPTED (added to the part as an OEM code) or REJECTED.
     status: Mapped[str] = mapped_column(String(20), default="NEW", index=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -1080,3 +1091,39 @@ class CatalogFieldDoc(Base):
     kind: Mapped[str | None] = mapped_column(String(50))
     allowed_values: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
+
+
+class OemReferencePart(Base):
+    """A part from a parts catalogue file (app/oem_reference.py): another maker's part, the
+    carmaker OE codes it replaces and the cars it fits. Private: it checks sellers' OEM codes,
+    and only parts whose code it confirms get its cars and analog numbers on the site."""
+
+    __tablename__ = "oem_reference_parts"
+
+    # The file's own part id.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # The file's part type ("Brake pad set"); app.oem_reference reads our category from it.
+    part_type: Mapped[str] = mapped_column(String(200))
+    brand: Mapped[str] = mapped_column(String(120))
+    article: Mapped[str] = mapped_column(String(120))
+    # Our cars it fits, as "make|model|generation" keys (app.oem_reference.ENGINE_CARS).
+    cars: Mapped[list] = mapped_column(JSON, default=list)
+    source: Mapped[str | None] = mapped_column(String(300))
+
+    codes: Mapped[list[OemReferenceCode]] = relationship(
+        back_populates="part", cascade="all, delete-orphan"
+    )
+
+
+class OemReferenceCode(Base):
+    """One carmaker OE code a catalogue file lists for a part."""
+
+    __tablename__ = "oem_reference_codes"
+
+    normalized_code: Mapped[str] = mapped_column(String(60), primary_key=True)
+    part_id: Mapped[str] = mapped_column(
+        ForeignKey("oem_reference_parts.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    code: Mapped[str] = mapped_column(String(60))
+
+    part: Mapped[OemReferencePart] = relationship(back_populates="codes")

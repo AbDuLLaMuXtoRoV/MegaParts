@@ -522,6 +522,7 @@ def oem_suggestions(session: SessionDep, status: str = "NEW") -> list[dict]:
         {
             "id": suggestion.id,
             "number": suggestion.number,
+            "note": suggestion.note,
             "status": suggestion.status,
             "created_at": suggestion.created_at,
             "product_id": suggestion.product_id,
@@ -542,7 +543,9 @@ def oem_review_suggestion(
         raise HTTPException(status_code=404, detail="Suggestion not found")
     if payload.status == "ACCEPTED":
         product = _product_or_404(session, suggestion.product_id)
-        add_oem_numbers(product, [suggestion.number], f"Sent by a buyer, checked by {_staff(request)}")
+        sender = (f"From {suggestion.session_id.removeprefix('file:')}"
+                  if suggestion.session_id.startswith("file:") else "Sent by a buyer")
+        add_oem_numbers(product, [suggestion.number], f"{sender}, checked by {_staff(request)}")
     suggestion.status, suggestion.reviewed_at = payload.status, datetime.now(UTC)
     session.commit()
     return {"id": suggestion.id, "status": suggestion.status}

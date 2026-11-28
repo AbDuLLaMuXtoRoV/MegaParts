@@ -57,7 +57,9 @@ def my_reservation_out(reservation: ReservationRequest) -> MyReservationOut:
         product_name=reservation.product.name,
         product_name_ru=reservation.product.name_ru,
         product_name_en=reservation.product.name_en,
-        reference_numbers=[ref.number for ref in reservation.product.reference_numbers],
+        # The part's own numbers, not the analogs (other brands' articles).
+        reference_numbers=[ref.number for ref in reservation.product.reference_numbers
+                           if ref.brand is None],
         supplier=supplier_summary(offer.supplier),
         price=offer.price,
         currency=offer.currency,

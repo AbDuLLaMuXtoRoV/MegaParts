@@ -442,6 +442,11 @@ body:not(.view-home) .value-strip { display: none; }
 .details-button { min-height: 2.9rem; padding: 0 1.15rem; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); font-weight: 750; box-shadow: var(--shadow-xs); transition: background-color .15s, border-color .15s, color .15s; }
 .details-button:hover, .result-card:hover .details-button { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .results-more { margin: 1.25rem 0 0; color: var(--muted); }
+/* A typed OEM code the catalogue file knows: what the part is, and that it is not here yet. */
+.catalogue-part { margin: 0 0 1.1rem; padding: 1.1rem 1.3rem; border: 1px solid #c9d6ef; border-radius: 16px; background: var(--blue-soft); }
+.catalogue-part h3 { margin: .2rem 0 .45rem; font-size: 1.35rem; letter-spacing: -.02em; }
+.catalogue-part p { margin: 0 0 .35rem; color: var(--ink-soft); }
+.catalogue-part .catalogue-part-missing { margin: .7rem 0 0; padding: .55rem .8rem; border-radius: 10px; background: var(--amber-soft); color: var(--ink); font-weight: 700; }
 .no-results { padding: 2.75rem 1.5rem; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--white); text-align: center; }
 .no-results h3 { margin: 0 0 .4rem; font-size: 1.4rem; letter-spacing: -.02em; }
 .no-results p { max-width: 36rem; margin: 0 auto 1.25rem; color: var(--muted); }
@@ -720,6 +725,13 @@ body:not(.view-home) .value-strip { display: none; }
 .reference-type { color: var(--muted); font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: .74rem; font-weight: 700; }
 .reference.is-oe { border-color: #c3d2ee; background: var(--blue-soft); color: var(--blue-ink); }
 .reference.is-supplier_sku { border-style: dashed; }
+/* An OEM code the parts catalogue confirmed for this part. */
+.oem-checked { justify-self: start; padding: .1rem .45rem; border-radius: 999px; background: var(--green-soft); color: var(--green); font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+/* Other brands' articles for the same part: folded under the part's own numbers. */
+.analog-list { margin-top: .85rem; }
+.analog-list summary { cursor: pointer; color: var(--ink-soft); font-weight: 650; }
+.analog-list .reference-list { margin-top: .6rem; }
+.reference.is-analog { font-size: .9rem; font-weight: 550; }
 /* OEM code: up top on the part page, on every card and in the table. */
 .oem-block { margin: 0 0 1.1rem; padding: .9rem 1.05rem; border: 1px solid #c9d6ef; border-radius: 16px; background: linear-gradient(180deg, #f6f9fe, var(--blue-soft)); }
 .oem-block.is-unknown { border-style: dashed; border-color: var(--line); background: var(--white); }

@@ -54,7 +54,7 @@ function supplierCard(supplier) {
     const data = await response.json();
     button.disabled = false;
     node.querySelector(".status").textContent = response.ok
-      ? `Done: ${data.rows} rows · ${data.parts_created} new parts · ${data.parts_reused} already in the catalog · ${data.offers_created} new offers, ${data.offers_updated} updated, ${data.offers_closed} no longer listed · ${data.rows_without_car} rows without a car${data.cars_created.length ? ` · new cars: ${data.cars_created.join(", ")}` : ""}`
+      ? `Done: ${data.rows} rows · ${data.parts_created} new parts · ${data.parts_reused} already in the catalog · ${data.offers_created} new offers, ${data.offers_updated} updated, ${data.offers_closed} no longer listed · ${data.rows_without_car} rows without a car${data.cars_created.length ? ` · new cars: ${data.cars_created.join(", ")}` : ""} · OEM check: ${data.oem_confirmed} confirmed, ${data.oem_held} new parts held for review (wrong OEM), ${data.oem_flagged} listed parts flagged`
       : (typeof data.detail === "string" ? data.detail : "Upload failed");
     const list = node.querySelector(".status-list");
     list.replaceChildren(...(response.ok ? data.unrecognised : []).map((name) => {
