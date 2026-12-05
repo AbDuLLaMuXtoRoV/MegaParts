@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 from app.vin import accepted_vin
 
@@ -140,6 +140,8 @@ class ProductSearchResult(BaseModel):
     # EQUIVALENT, and the numbers along the way (the typed one first).
     match: str | None = None
     match_path: list[str] = []
+    # One seller's offer: search lists each seller's part as its own card.
+    offer_id: int | None = None
 
 
 class BrandFacetOut(BaseModel):
@@ -642,6 +644,44 @@ class BasketItemIn(BaseModel):
     quantity: int = Field(default=1, ge=1, le=1000)
 
 
+class AddressIn(BaseModel):
+    region: str = Field(min_length=2, max_length=100)
+    district: str = Field(min_length=2, max_length=150)
+    street: str = Field(min_length=2, max_length=300)
+    building: str = Field(min_length=1, max_length=50)
+    apartment: str | None = Field(default=None, max_length=50)
+    details: str | None = Field(default=None, max_length=1000)
+    courier_note: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("region", "district", "street", "building", "apartment", "details",
+                     "courier_note", mode="before")
+    @classmethod
+    def strip(cls, value: object) -> object:
+        return value.strip() or None if isinstance(value, str) else value
+
+
+class FulfillmentIn(BaseModel):
+    """How the parts reach the buyer: delivered by courier or collected from each seller.
+    `seller_methods` lets one seller's part go another way than the rest."""
+
+    method: Literal["DELIVERY", "PICKUP"] = "PICKUP"
+    customer_name: str = Field(min_length=2, max_length=200)
+    phone: str = Field(min_length=7, max_length=50)
+    address: AddressIn | None = None
+    preferred_date: date | None = None
+    time_slot_id: int | None = None
+    seller_methods: dict[int, Literal["DELIVERY", "PICKUP"]] = Field(default_factory=dict)
+    # Seller -> the place the buyer will collect from, when a seller has several.
+    pickup_locations: dict[int, int] = Field(default_factory=dict)
+
+    @field_validator("phone")
+    @classmethod
+    def phone_digits(cls, value: str) -> str:
+        if sum(char.isdigit() for char in value) < 7:
+            raise ValueError("A phone number needs at least 7 digits")
+        return value.strip()
+
+
 class BasketCreate(BaseModel):
     """Several parts, possibly from several sellers, reserved in one go."""
 
@@ -653,11 +693,14 @@ class BasketCreate(BaseModel):
     vin: VinText = Field(default=None, max_length=60)
     note: str | None = Field(default=None, max_length=1000)
     search_event_id: int | None = None
+    # With it the basket becomes an order with delivery or pickup per seller.
+    fulfillment: FulfillmentIn | None = None
 
 
 class BasketOut(BaseModel):
     basket_id: str
     reservations: list[ReservationOut]
+    order_number: str | None = None
 
 
 class BasketOfferOut(BaseModel):

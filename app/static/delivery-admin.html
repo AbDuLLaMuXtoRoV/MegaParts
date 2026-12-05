@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e2222a'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='900' font-style='italic' font-size='20' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+  <title>Delivery · MegaParts</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261207d">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/catalog.css">
+  <link rel="stylesheet" href="/static/delivery-admin.css?v=20261203h">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MEGAPARTS</span></a>
+    <nav class="admin-nav" aria-label="Admin"><a href="/admin/panel">← Panel</a><a href="/admin/catalog">My catalog</a><a href="/admin/search-analytics">Analytics</a><a href="/admin/suppliers">Imports</a><a href="/admin/requests">Requests</a><a href="/admin/delivery" aria-current="page">Delivery</a><a href="/admin/customers">Customers</a><a href="/admin/oem">OEM codes</a><a href="/admin/crossref">Cross-ref</a><a href="/admin/part-names">Part names</a><a href="/admin/vin">VIN</a></nav>
+    <div class="topbar-actions"><button type="button" class="logout-button" data-logout>Log out</button></div>
+  </header>
+  <main class="admin-shell">
+    <h1>Delivery and pickup</h1>
+    <p id="delivery-error" class="error" role="alert" hidden></p>
+    <p id="provider-line" class="dl-provider"></p>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><h2>Orders</h2><span id="order-count" class="count"></span></div>
+      <p>Each order is split by seller. Every seller's part moves on its own: sellers mark theirs from their private link, couriers through the delivery service, and you can set any status here to correct one.</p>
+      <form id="order-filters" class="dl-filters">
+        <label class="field"><span class="field-label">Method</span><select name="method"><option value="">All</option><option value="DELIVERY">Delivery</option><option value="PICKUP">Pickup</option></select></label>
+        <label class="field"><span class="field-label">Status</span><select name="status" id="status-filter"><option value="">Any</option></select></label>
+        <label class="field dl-search"><span class="field-label">Order, phone, name or tracking number</span><input name="q" type="search" maxlength="100"></label>
+        <button type="submit" class="secondary-button">Show</button>
+      </form>
+      <div id="order-list" class="dl-orders"></div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="panel-heading"><h2>Delivery schedule</h2></div>
+      <p>Customers choose a day and time window from these. A day is offered only after the preparation time, on courier days, and not on closed days. The day stays the customer's wish until the courier service confirms it.</p>
+      <form id="schedule-form" class="dl-schedule"></form>
+      <div id="schedule-preview" class="dl-preview"></div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="panel-heading"><h2>Sellers and pickup places</h2></div>
+      <p>Where customers collect each seller's parts. Add map coordinates so the place shows on the customer's map and route (right-click the place in Google Maps to copy them). The private link lets a seller see and mark their own orders without an account; issuing a new one stops the old one.</p>
+      <div id="supplier-list" class="dl-suppliers"></div>
+    </section>
+
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><h2>Delivery service calls</h2><span id="webhook-count" class="count"></span></div>
+      <p>Every status call the delivery service made, as received. Calls without a valid signature are kept but change nothing.</p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Received</th><th>Service</th><th>Event</th><th>Signed</th><th>Result</th></tr></thead>
+        <tbody id="webhook-rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <script src="/static/admin-session.js" defer></script>
+  <script src="/static/delivery-admin.js?v=20261205e" defer></script>
+</body>
+</html>

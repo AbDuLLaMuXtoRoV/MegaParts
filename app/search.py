@@ -442,6 +442,7 @@ def search_products(
     brand_id: int | None = None,
     quality: str | None = None,
     sort: str = "relevance",
+    per_seller: bool = False,
 ) -> SearchResponse:
     vocabulary = load_vocabulary(session)
     parsed, ranked, filter_applied = _rank(session, query, vocabulary, vehicle_ids, category_ids)
@@ -466,24 +467,30 @@ def search_products(
 
     # Brand and quality narrow the list; their own counts are taken before, so the buyer
     # can switch between them.
-    brand_counts = Counter(item.product.brand_id for item in ranked if item.product.brand)
+    # With per_seller, every count is of cards: one per seller's offer.
+    counted = _per_seller(ranked) if per_seller else [(item, None) for item in ranked]
+    brand_counts = Counter(item.product.brand_id for item, _ in counted if item.product.brand)
     brand_names = {item.product.brand_id: item.product.brand.name for item in ranked
                    if item.product.brand}
-    quality_counts = Counter(quality_tier(item.product) for item in ranked)
+    quality_counts = Counter(quality_tier(item.product) for item, _ in counted)
     if brand_id is not None:
         ranked = [item for item in ranked if item.product.brand_id == brand_id]
     if quality:
         ranked = [item for item in ranked if quality_tier(item.product) == quality]
     if sort == "price":
         ranked = sorted(ranked, key=lambda item: _lowest_price(item.product))
+    rows = _per_seller(ranked) if per_seller else [(item, None) for item in ranked]
+    if per_seller and sort == "price":
+        rows.sort(key=lambda row: _offer_price(row[1]))
 
-    page = ranked[offset : offset + limit]
+    page = rows[offset : offset + limit]
     group_distribution = {
-        group: sum(item.result_group == group for item in ranked)
+        group: sum(item.result_group == group for item, _ in rows)
         for group in ("EXACT", "COMPATIBLE", "RELATED")
     }
-    popularity = reservation_counts(session, [item.product.id for item in page])
-    items = [_product_search_out(item, popularity.get(item.product.id, 0)) for item in page]
+    popularity = reservation_counts(session, list({item.product.id for item, _ in page}))
+    items = [_product_search_out(item, popularity.get(item.product.id, 0), offer)
+             for item, offer in page]
     debug = None
     if include_debug:
 
@@ -527,7 +534,7 @@ def search_products(
 
         debug = {
             "parsed_query": parsed.public_dict(),
-            "scoring": {item.product.id: debug_scores(item) for item in page},
+            "scoring": {item.product.id: debug_scores(item) for item, _ in page},
         }
     return SearchResponse(
         query=query,
@@ -539,9 +546,9 @@ def search_products(
             else None
         ),
         category_filter=CategoryOut.model_validate(category) if category else None,
-        total=len(ranked),
+        total=len(rows),
         category_counts=Counter(
-            item.product.category_id for item in ranked if item.product.category_id
+            item.product.category_id for item, _ in rows if item.product.category_id
         ),
         brand_facets=[
             BrandFacetOut(id=brand, name=brand_names[brand], count=count)
@@ -606,8 +613,11 @@ def get_product_detail(
     )
 
 
-def _product_search_out(item: ScoredProduct, reservation_count: int = 0) -> ProductSearchResult:
-    offers = [offer_out(offer) for offer in active_sorted_offers(item.product.supplier_offers)]
+def _product_search_out(
+    item: ScoredProduct, reservation_count: int = 0, offer: SupplierOffer | None = None
+) -> ProductSearchResult:
+    offers = ([offer_out(offer)] if offer is not None
+              else [offer_out(entry) for entry in active_sorted_offers(item.product.supplier_offers)])
     return ProductSearchResult(
         id=item.product.id,
         name=item.product.name,
@@ -632,7 +642,20 @@ def _product_search_out(item: ScoredProduct, reservation_count: int = 0) -> Prod
         country_of_origin=item.product.country_of_origin,
         match=item.match.kind if item.match else None,
         match_path=item.match.path if item.match else [],
+        offer_id=offer.id if offer is not None else None,
     )
+
+
+def _per_seller(ranked: list[ScoredProduct]) -> list[tuple[ScoredProduct, SupplierOffer | None]]:
+    """Each seller's offer of a part on its own; a part no one offers now keeps one row."""
+    return [(item, offer) for item in ranked
+            for offer in (active_sorted_offers(item.product.supplier_offers) or [None])]
+
+
+def _offer_price(offer: SupplierOffer | None) -> tuple:
+    if offer is None or offer.price is None:
+        return (1, True, 0.0)
+    return (0, offer.currency != "UZS", float(offer.price))
 
 
 def product_search_out(product: Product) -> ProductSearchResult:

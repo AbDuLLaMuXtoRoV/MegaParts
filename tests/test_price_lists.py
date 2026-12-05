@@ -232,8 +232,12 @@ def client(engine):
 
 def test_basket_reserves_across_sellers_in_one_go(client) -> None:
     found = client.get("/api/v1/search", params={"q": "96394572"}).json()["items"]
-    shock = next(item for item in found if item["brand"]["name"] == "BOSKOS")
-    offers = shock["offers"]
+    # The same BOSKOS part from two sellers: one card per seller, each with its own offer.
+    cards = [item for item in found if item["brand"]["name"] == "BOSKOS"]
+    assert len({card["id"] for card in cards}) == 1
+    assert all(len(card["offers"]) == 1 and card["offer_id"] == card["offers"][0]["id"] for card in cards)
+    shock = cards[0]
+    offers = [card["offers"][0] for card in cards]
     assert {offer["supplier"]["name"] for offer in offers} == {"BOS-KOS", "KOREA"}
     # The same number from another brand is an analog, graded by quality.
     detail = client.get(f"/api/v1/products/{shock['id']}").json()
@@ -383,11 +387,10 @@ def test_matching_follows_the_blueprint_rules(engine) -> None:
 
 def test_buyers_cancel_their_own_reservations(client) -> None:
     found = client.get("/api/v1/search", params={"q": "96394572"}).json()["items"]
-    shock = next(item for item in found if item["brand"]["name"] == "BOSKOS")
+    cards = [item for item in found if item["brand"]["name"] == "BOSKOS"]
     basket = client.post("/api/v1/reservations/basket", json={
         "session_id": "cancel-session-1",
-        "items": [{"product_id": shock["id"], "supplier_offer_id": offer["id"]}
-                  for offer in shock["offers"]],
+        "items": [{"product_id": card["id"], "supplier_offer_id": card["offer_id"]} for card in cards],
     }).json()
     first, second = basket["reservations"]
 

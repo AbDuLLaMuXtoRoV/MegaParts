@@ -75,7 +75,7 @@ def test_login_unlocks_admin_and_logout_locks_it_again(client: TestClient) -> No
     assert client.get("/api/admin/me").json() == {"username": "irizon"}
     assert client.get("/api/admin/search-aliases").status_code == 200
     assert client.get("/admin/search-analytics").status_code == 200
-    assert client.get("/admin/login").headers["location"] == "/admin/catalog"
+    assert client.get("/admin/login").headers["location"] == "/admin/panel"
 
     assert client.post("/api/admin/logout").status_code == 204
     assert client.get("/api/admin/search-aliases").status_code == 401

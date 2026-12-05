@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -8,6 +8,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -19,6 +20,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy import false as sa_false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 BIGINT_PK = BigInteger().with_variant(Integer, "sqlite")
@@ -184,6 +186,13 @@ class Supplier(Base):
     work_hours: Mapped[str | None] = mapped_column(String(200))
     map_url: Mapped[str | None] = mapped_column(String(500))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The seller panel login (app/seller_auth.py), set up by staff. A new password from staff
+    # must be replaced at the first login; raising session_version ends every open login.
+    login: Mapped[str | None] = mapped_column(String(64), unique=True)
+    password_hash: Mapped[str | None] = mapped_column(String(300))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    session_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     offers: Mapped[list[SupplierOffer]] = relationship(back_populates="supplier")
     raw_products: Mapped[list[RawSupplierProduct]] = relationship(back_populates="supplier")
@@ -535,6 +544,9 @@ class ReservationRequest(Base):
         ForeignKey("supplier_offers.id", ondelete="CASCADE"), index=True
     )
     quantity: Mapped[int] = mapped_column(Integer)
+    # The price when the buyer sent it: the seller may change the offer's price later.
+    unit_price: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
+    currency: Mapped[str | None] = mapped_column(String(3))
     phone: Mapped[str | None] = mapped_column(String(50))
     # REQUESTED -> CONFIRMED -> READY -> COMPLETED, or CANCELLED at any point.
     status: Mapped[str] = mapped_column(String(30), default="REQUESTED", index=True)
@@ -550,6 +562,14 @@ class ReservationRequest(Base):
     note: Mapped[str | None] = mapped_column(Text)
     # Reservations sent together from one basket share this id, one per seller and part.
     basket_id: Mapped[str | None] = mapped_column(String(40), index=True)
+    # The seller's part of an order this reservation belongs to (app/fulfillment.py).
+    fulfillment_group_id: Mapped[int | None] = mapped_column(
+        ForeignKey("fulfillment_groups.id", ondelete="SET NULL"), index=True
+    )
+    # The buyer's account, when they were logged in (or logged in later on this browser).
+    customer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customers.id", ondelete="SET NULL"), index=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
@@ -1127,3 +1147,362 @@ class OemReferenceCode(Base):
     code: Mapped[str] = mapped_column(String(60))
 
     part: Mapped[OemReferencePart] = relationship(back_populates="codes")
+
+
+# ---------- Delivery and self-pickup (app/fulfillment.py) ----------
+
+
+class PickupLocation(Base):
+    """A place where a seller hands over parts; a seller may have several warehouses."""
+
+    __tablename__ = "pickup_locations"
+    __table_args__ = (
+        CheckConstraint("latitude IS NULL OR (latitude BETWEEN -90 AND 90)", name="ck_pickup_latitude"),
+        CheckConstraint(
+            "longitude IS NULL OR (longitude BETWEEN -180 AND 180)", name="ck_pickup_longitude"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    address: Mapped[str] = mapped_column(Text)
+    city: Mapped[str | None] = mapped_column(String(200))
+    district: Mapped[str | None] = mapped_column(String(200))
+    phone: Mapped[str | None] = mapped_column(String(50))
+    work_hours: Mapped[str | None] = mapped_column(String(200))
+    latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    map_url: Mapped[str | None] = mapped_column(String(500))
+    instructions: Mapped[str | None] = mapped_column(Text)
+    # Offered first when a seller has several places.
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    supplier: Mapped[Supplier] = relationship()
+
+
+class DeliverySettings(Base):
+    """One row: the delivery fee and when couriers can come."""
+
+    __tablename__ = "delivery_settings"
+    __table_args__ = (
+        CheckConstraint("fee >= 0", name="ck_delivery_fee"),
+        CheckConstraint("min_prep_hours >= 0", name="ck_delivery_prep"),
+        CheckConstraint("days_ahead BETWEEN 1 AND 60", name="ck_delivery_days_ahead"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    fee: Mapped[Decimal] = mapped_column(Numeric(18, 2), default=0)
+    currency: Mapped[str] = mapped_column(String(3), default="UZS")
+    # Hours sellers need to get a part ready before a courier can take it.
+    min_prep_hours: Mapped[int] = mapped_column(Integer, default=24)
+    days_ahead: Mapped[int] = mapped_column(Integer, default=14)
+    # ISO weekdays couriers work: "123456" is Monday to Saturday.
+    weekdays: Mapped[str] = mapped_column(String(7), default="123456")
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DeliveryTimeSlot(Base):
+    __tablename__ = "delivery_time_slots"
+    __table_args__ = (CheckConstraint("start_time < end_time", name="ck_delivery_slot_order"),)
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    start_time: Mapped[str] = mapped_column(String(5))  # "10:00"
+    end_time: Mapped[str] = mapped_column(String(5))
+    weekdays: Mapped[str] = mapped_column(String(7), default="1234567")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class DeliveryClosedDate(Base):
+    """A holiday or any day couriers do not come."""
+
+    __tablename__ = "delivery_closed_dates"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    reason: Mapped[str | None] = mapped_column(String(200))
+
+
+class CustomerOrder(Base):
+    """A basket the buyer sent, with how each seller's part reaches them."""
+
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    number: Mapped[str | None] = mapped_column(String(20), unique=True)
+    session_id: Mapped[str] = mapped_column(String(100), index=True)
+    basket_id: Mapped[str] = mapped_column(String(40), unique=True)
+    customer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customers.id", ondelete="SET NULL"), index=True
+    )
+    customer_name: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str] = mapped_column(String(50))
+    # OPEN until every seller's part is delivered, collected or cancelled.
+    status: Mapped[str] = mapped_column(String(20), default="OPEN", index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    groups: Mapped[list[FulfillmentGroup]] = relationship(
+        back_populates="order", cascade="all, delete-orphan", order_by="FulfillmentGroup.id"
+    )
+    address: Mapped[DeliveryAddress | None] = relationship(
+        back_populates="order", cascade="all, delete-orphan", uselist=False
+    )
+
+
+class DeliveryAddress(Base):
+    __tablename__ = "delivery_addresses"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), unique=True)
+    region: Mapped[str] = mapped_column(String(100))
+    district: Mapped[str] = mapped_column(String(150))
+    street: Mapped[str] = mapped_column(String(300))
+    building: Mapped[str] = mapped_column(String(50))
+    apartment: Mapped[str | None] = mapped_column(String(50))
+    details: Mapped[str | None] = mapped_column(Text)  # landmark, entrance, floor
+    courier_note: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    order: Mapped[CustomerOrder] = relationship(back_populates="address")
+
+
+class FulfillmentGroup(Base):
+    """One seller's part of an order: delivered by courier or collected by the buyer, with its
+    own status, so one seller can be ready while another is still preparing."""
+
+    __tablename__ = "fulfillment_groups"
+    __table_args__ = (
+        UniqueConstraint("order_id", "supplier_id", name="uq_group_order_supplier"),
+        CheckConstraint("method IN ('DELIVERY', 'PICKUP')", name="ck_group_method"),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    method: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(30), index=True)
+    pickup_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("pickup_locations.id", ondelete="SET NULL"), index=True
+    )
+    # The buyer's wish; a courier service confirms its own date on the delivery.
+    preferred_date: Mapped[date | None] = mapped_column(Date)
+    time_slot_id: Mapped[int | None] = mapped_column(
+        ForeignKey("delivery_time_slots.id", ondelete="SET NULL")
+    )
+    time_slot_label: Mapped[str | None] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    order: Mapped[CustomerOrder] = relationship(back_populates="groups")
+    supplier: Mapped[Supplier] = relationship()
+    pickup_location: Mapped[PickupLocation | None] = relationship()
+    delivery: Mapped[Delivery | None] = relationship(
+        back_populates="group", cascade="all, delete-orphan", uselist=False
+    )
+    history: Mapped[list[FulfillmentStatusEvent]] = relationship(
+        back_populates="group", cascade="all, delete-orphan",
+        order_by="FulfillmentStatusEvent.id",
+    )
+    items: Mapped[list[ReservationRequest]] = relationship(order_by="ReservationRequest.id")
+
+
+class Delivery(Base):
+    """A courier request for one seller's part, as the delivery provider knows it."""
+
+    __tablename__ = "deliveries"
+    __table_args__ = (UniqueConstraint("provider", "external_id", name="uq_delivery_external"),)
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("fulfillment_groups.id", ondelete="CASCADE"), unique=True
+    )
+    provider: Mapped[str] = mapped_column(String(30))
+    external_id: Mapped[str | None] = mapped_column(String(100))
+    tracking_number: Mapped[str | None] = mapped_column(String(100), index=True)
+    fee: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
+    currency: Mapped[str | None] = mapped_column(String(3))
+    # Set only when the provider confirms; until then the group's preferred date is a wish.
+    confirmed_date: Mapped[date | None] = mapped_column(Date)
+    confirmed_slot: Mapped[str | None] = mapped_column(String(40))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    group: Mapped[FulfillmentGroup] = relationship(back_populates="delivery")
+
+
+class FulfillmentStatusEvent(Base):
+    __tablename__ = "fulfillment_status_history"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("fulfillment_groups.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(30))
+    # BUYER, STAFF, SELLER, PROVIDER or SYSTEM.
+    actor: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    group: Mapped[FulfillmentGroup] = relationship(back_populates="history")
+
+
+class DeliveryWebhookEvent(Base):
+    """Every call a delivery provider made to us, kept as received."""
+
+    __tablename__ = "delivery_webhook_events"
+    __table_args__ = (UniqueConstraint("provider", "event_id", name="uq_webhook_event"),)
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    provider: Mapped[str] = mapped_column(String(30))
+    event_id: Mapped[str | None] = mapped_column(String(150))
+    signature_valid: Mapped[bool] = mapped_column(Boolean, default=False)
+    payload: Mapped[str] = mapped_column(Text)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class CustomerNotification(Base):
+    """A status change shown to the buyer on the site."""
+
+    __tablename__ = "customer_notifications"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    session_id: Mapped[str] = mapped_column(String(100), index=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    group_id: Mapped[int | None] = mapped_column(
+        ForeignKey("fulfillment_groups.id", ondelete="CASCADE")
+    )
+    status: Mapped[str] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ---------- Customer accounts (app/accounts.py) ----------
+
+
+class Customer(Base):
+    """A buyer's account: phone number and password, with what they keep on the site."""
+
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    # +998901234567: the login.
+    phone: Mapped[str] = mapped_column(String(20), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    # None for an account made through Telegram until the buyer sets a password.
+    password_hash: Mapped[str | None] = mapped_column(String(300))
+    # Confirmed when Telegram shares the number (app/telegram_login.py), or later by SMS.
+    phone_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
+    telegram_username: Mapped[str | None] = mapped_column(String(64))
+    # Raised by "log out everywhere" and a password change: older logins stop working.
+    session_version: Mapped[int] = mapped_column(Integer, default=1)
+    # The buyer's cars and favourite sellers, the same on every device.
+    garage: Mapped[list] = mapped_column(JSON, default=list)
+    favourite_sellers: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    addresses: Mapped[list[CustomerAddress]] = relationship(
+        back_populates="customer", cascade="all, delete-orphan",
+        order_by="(CustomerAddress.is_default.desc(), CustomerAddress.id)",
+    )
+
+
+class CustomerAddress(Base):
+    """A saved delivery address, offered at checkout."""
+
+    __tablename__ = "customer_addresses"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    label: Mapped[str | None] = mapped_column(String(60))  # "Uy", "Ish"
+    region: Mapped[str] = mapped_column(String(100))
+    district: Mapped[str] = mapped_column(String(150))
+    street: Mapped[str] = mapped_column(String(300))
+    building: Mapped[str] = mapped_column(String(50))
+    apartment: Mapped[str | None] = mapped_column(String(50))
+    details: Mapped[str | None] = mapped_column(Text)
+    courier_note: Mapped[str | None] = mapped_column(Text)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    customer: Mapped[Customer] = relationship(back_populates="addresses")
+
+
+class TelegramLogin(Base):
+    """One "log in with Telegram": the site's request, the bot's code, used once."""
+
+    __tablename__ = "telegram_logins"
+
+    token: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str | None] = mapped_column(String(100))
+    # PENDING -> CODE_SENT -> USED, or FAILED after too many wrong codes.
+    status: Mapped[str] = mapped_column(String(20), default="PENDING")
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"))
+    code_hash: Mapped[str | None] = mapped_column(String(128))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SmsCode(Base):
+    """One SMS code: to sign in, or to confirm a new phone number on the profile. Used once."""
+
+    __tablename__ = "sms_codes"
+
+    token: Mapped[str] = mapped_column(String(64), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), index=True)
+    # LOGIN, or PHONE for changing a signed-in buyer's number.
+    purpose: Mapped[str] = mapped_column(String(10), default="LOGIN")
+    customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"))
+    # SENT -> VERIFIED (a new phone: the name is asked next) -> USED; FAILED after five wrong
+    # codes or when the SMS could not be sent.
+    status: Mapped[str] = mapped_column(String(10), default="SENT")
+    code_hash: Mapped[str] = mapped_column(String(128))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    client_ip: Mapped[str | None] = mapped_column(String(64), index=True)
+    session_id: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class OfferChange(Base):
+    """A price, stock or visibility change made by hand: by the seller in their panel or by
+    staff in the control panel. Price-list imports keep their own history."""
+
+    __tablename__ = "offer_changes"
+
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
+    offer_id: Mapped[int] = mapped_column(
+        ForeignKey("supplier_offers.id", ondelete="CASCADE"), index=True
+    )
+    supplier_id: Mapped[int] = mapped_column(
+        ForeignKey("suppliers.id", ondelete="CASCADE"), index=True
+    )
+    # price, stock_qty or is_active
+    field: Mapped[str] = mapped_column(String(20))
+    old_value: Mapped[str | None] = mapped_column(String(40))
+    new_value: Mapped[str | None] = mapped_column(String(40))
+    # SELLER or STAFF
+    actor: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+    offer: Mapped[SupplierOffer] = relationship()

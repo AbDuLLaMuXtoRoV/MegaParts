@@ -163,7 +163,7 @@ def basket_offers(session: Session, offer_ids: list[int]) -> list[BasketOfferOut
     ]
 
 
-def create_basket(session: Session, payload: BasketCreate) -> BasketOut:
+def create_basket(session: Session, payload: BasketCreate, customer=None) -> BasketOut:
     """One reservation per part, all sharing a basket id so seller and buyer see them together."""
     offer_ids = [item.supplier_offer_id for item in payload.items]
     offers = {
@@ -191,6 +191,8 @@ def create_basket(session: Session, payload: BasketCreate) -> BasketOut:
             product_id=item.product_id,
             supplier_offer_id=item.supplier_offer_id,
             quantity=item.quantity,
+            unit_price=offers[item.supplier_offer_id].price,
+            currency=offers[item.supplier_offer_id].currency,
             phone=payload.phone,
             vehicle_id=vehicle_id,
             vehicle_label=payload.vehicle_label,
@@ -198,16 +200,35 @@ def create_basket(session: Session, payload: BasketCreate) -> BasketOut:
             note=payload.note,
             basket_id=basket_id,
             updated_at=now,
+            customer_id=customer.id if customer else None,
         )
         for item in payload.items
     ]
     session.add_all(reservations)
+    order = None
+    if payload.fulfillment is not None:
+        from app.fulfillment import FulfillmentError, book_delivery, create_order
+
+        session.flush()
+        try:
+            order = create_order(session, payload.session_id, basket_id, payload.fulfillment,
+                                 reservations, offers, customer_id=customer.id if customer else None)
+        except FulfillmentError as error:
+            session.rollback()
+            raise HTTPException(status_code=422, detail={"code": error.code, "message": str(error)}) from error
     session.commit()
+    if order is not None:
+        # The order is saved first: a courier service that fails or is down loses nothing.
+        for group in order.groups:
+            if group.method == "DELIVERY":
+                book_delivery(session, group)
+        session.commit()
     for reservation in reservations:
         session.refresh(reservation)
     return BasketOut(
         basket_id=basket_id,
         reservations=[ReservationOut.model_validate(reservation) for reservation in reservations],
+        order_number=order.number if order else None,
     )
 
 

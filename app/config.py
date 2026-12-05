@@ -31,6 +31,32 @@ class Settings(BaseSettings):
     # Paid lookups allowed per day: for the whole site, and per visitor.
     vin17_daily_limit: int = 100
     vin17_visitor_daily_limit: int = 3
+    # Delivery (app/delivery_providers.py): "mock" until Noor's API documentation and keys
+    # arrive, then "noor". The keys stay on the server; the site never sends them to browsers.
+    delivery_provider: str = "mock"
+    noor_api_base_url: str = ""
+    noor_api_key: str = ""
+    noor_api_secret: str = ""
+    noor_webhook_secret: str = ""
+    # The mock provider's webhook secret, for testing the webhook path end to end.
+    mock_webhook_secret: str = "mock-webhook-secret"
+    # Log in with Telegram (app/telegram_login.py): the bot made in @BotFather. Without the
+    # token the Telegram button is hidden. The token stays on the server.
+    telegram_bot_token: str = ""
+    telegram_bot_username: str = ""  # without the @
+    # The server listens to the bot itself (long polling); off in tests.
+    telegram_polling: bool = True
+    # Sign in with an SMS code (app/sms.py, app/sms_login.py): "" off, "log" test mode
+    # (codes shown to staff, nothing sent), "eskiz" real SMS. With real SMS, passwords are off.
+    sms_provider: str = ""
+    eskiz_email: str = ""
+    eskiz_password: str = ""
+    eskiz_from: str = "4546"
+    eskiz_url: str = "https://notify.eskiz.uz"
+    # Exactly the template text Eskiz approved; {code} is the six digits.
+    sms_code_text: str = "MegaParts: kirish kodi {code}. Kodni hech kimga bermang."
+    # Every SMS costs money: at most this many codes a day for the whole site.
+    sms_daily_limit: int = 300
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

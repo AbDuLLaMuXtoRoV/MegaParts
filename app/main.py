@@ -1,4 +1,5 @@
 from collections import Counter
+from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
 from time import perf_counter
@@ -22,6 +23,10 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
 
+from app.accounts import CustomerDep, mine
+from app.accounts import admin_router as accounts_admin_router
+from app.accounts import pages_router as accounts_pages_router
+from app.accounts import router as accounts_router
 from app.analytics import build_analytics
 from app.auth import (
     COOKIE_NAME,
@@ -35,6 +40,11 @@ from app.catalog_admin import router as catalog_admin_router
 from app.config import get_settings
 from app.crossref import router as crossref_router
 from app.database import get_session
+from app.fulfillment import admin_router as fulfillment_admin_router
+from app.fulfillment import cancelled_items
+from app.fulfillment import pages_router as fulfillment_pages_router
+from app.fulfillment import public_router as fulfillment_router
+from app.fulfillment import seller_router as fulfillment_seller_router
 from app.models import (
     Brand,
     Category,
@@ -59,6 +69,9 @@ from app.normalization import normalize_text, sanitize_query
 from app.oem import public_router as oem_public_router
 from app.oem import router as oem_router
 from app.offers import active_sorted_offers, freshness_status, supplier_summary
+from app.panels import admin_router as panel_admin_router
+from app.panels import pages_router as panel_pages_router
+from app.panels import seller_router as panel_seller_router
 from app.part_types import category_with_descendants, part_groups
 from app.price_list_import import import_price_list
 from app.product_context import fit_report_summary
@@ -112,9 +125,16 @@ from app.schemas import (
 )
 from app.search import get_product_detail, product_search_out, search_products
 from app.search_vocabulary import PRODUCT_SYNONYMS, VEHICLE_ALIASES
+from app.seller_auth import admin_router as seller_login_admin_router
+from app.seller_auth import pages_router as seller_pages_router
+from app.seller_auth import router as seller_login_router
 from app.seo import part_page, robots, sitemap
 from app.shop import basket_offers, create_basket, job_lists, sellers_directory
+from app.sms_login import admin_router as sms_login_admin_router
+from app.sms_login import router as sms_login_router
 from app.supplier_import import import_supplier_workbook
+from app.telegram_login import router as telegram_login_router
+from app.telegram_login import start_listener as start_telegram_listener
 from app.vin import router as vin_router
 from app.vin_cars import admin_router as vin_admin_router
 from app.vin_cars import router as vin_car_router
@@ -122,7 +142,18 @@ from app.vin_paid import admin_router as vin_paid_admin_router
 from app.vin_paid import router as vin_paid_router
 
 settings = get_settings()
-app = FastAPI(title="MegaParts Catalog API", version="0.2.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # "Log in with Telegram": the server reads the bot's messages while it runs.
+    from app.database import SessionLocal
+
+    listener = start_telegram_listener(SessionLocal)
+    yield
+    if listener is not None:
+        listener.stop.set()
+
+
+app = FastAPI(title="MegaParts Catalog API", version="0.2.0", lifespan=lifespan)
 static_dir = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 login_throttle = LoginThrottle()
@@ -136,6 +167,22 @@ app.include_router(vin_car_router)
 app.include_router(vin_admin_router)
 app.include_router(vin_paid_router)
 app.include_router(vin_paid_admin_router)
+app.include_router(fulfillment_router)
+app.include_router(accounts_router)
+app.include_router(telegram_login_router)
+app.include_router(sms_login_router)
+app.include_router(sms_login_admin_router)
+app.include_router(accounts_admin_router)
+app.include_router(accounts_pages_router)
+app.include_router(fulfillment_seller_router)
+app.include_router(fulfillment_admin_router)
+app.include_router(fulfillment_pages_router)
+app.include_router(panel_seller_router)
+app.include_router(panel_admin_router)
+app.include_router(panel_pages_router)
+app.include_router(seller_login_router)
+app.include_router(seller_login_admin_router)
+app.include_router(seller_pages_router)
 
 
 @app.middleware("http")
@@ -164,7 +211,7 @@ async def revalidate_pages_and_assets(request: Request, call_next):
 
 
 def admin_home() -> str:
-    return "/admin/catalog"
+    return "/admin/panel"
 
 
 @app.get("/admin/catalog", include_in_schema=False)
@@ -292,6 +339,7 @@ def search(
         brand_id=brand,
         quality=quality,
         sort=sort,
+        per_seller=True,
     )
     elapsed_ms = (perf_counter() - started) * 1000
     if settings.pilot_mode:
@@ -657,6 +705,7 @@ def search_analytics_page() -> FileResponse:
 def create_reservation(
     payload: ReservationCreate,
     session: Annotated[Session, Depends(get_session)],
+    customer: CustomerDep,
 ) -> ReservationRequest:
     offer = session.scalar(
         select(SupplierOffer).where(
@@ -672,7 +721,9 @@ def create_reservation(
     data = payload.model_dump()
     if not session.get(Vehicle, data["vehicle_id"] or ""):
         data["vehicle_id"] = None
-    reservation = ReservationRequest(**data, updated_at=datetime.now(UTC))
+    reservation = ReservationRequest(**data, updated_at=datetime.now(UTC),
+                                     unit_price=offer.price, currency=offer.currency,
+                                     customer_id=customer.id if customer else None)
     session.add(reservation)
     session.flush()
     if settings.pilot_mode and payload.search_event_id is not None:
@@ -694,11 +745,12 @@ def create_reservation(
 def my_reservations(
     session: Annotated[Session, Depends(get_session)],
     session_id: Annotated[str, Query(min_length=8, max_length=100)],
+    customer: CustomerDep,
 ) -> list[MyReservationOut]:
-    """This browser's reservations with their current status, newest first."""
+    """This browser's reservations (and the account's, from any device), newest first."""
     reservations = session.scalars(
         select(ReservationRequest)
-        .where(ReservationRequest.session_id == session_id)
+        .where(mine(ReservationRequest, customer, session_id))
         .options(
             selectinload(ReservationRequest.product).selectinload(Product.reference_numbers),
             selectinload(ReservationRequest.supplier_offer).selectinload(SupplierOffer.supplier),
@@ -734,9 +786,10 @@ def offers_for_basket(
 def reserve_basket(
     payload: BasketCreate,
     session: Annotated[Session, Depends(get_session)],
+    customer: CustomerDep,
 ) -> BasketOut:
     """Reserve every part in the basket at once; each seller gets their own reservations."""
-    return create_basket(session, payload)
+    return create_basket(session, payload, customer)
 
 
 @app.get(f"{settings.api_prefix}/sellers", response_model=list[SellerCardOut])
@@ -765,11 +818,11 @@ OPEN_RESERVATION_STATUSES = ("REQUESTED", "CONFIRMED", "READY")
 
 
 def _cancel_reservations(
-    session: Session, session_id: str, *conditions
+    session: Session, session_id: str, *conditions, customer=None
 ) -> list[MyReservationOut]:
     reservations = session.scalars(
         select(ReservationRequest)
-        .where(ReservationRequest.session_id == session_id, *conditions)
+        .where(mine(ReservationRequest, customer, session_id), *conditions)
         .options(
             selectinload(ReservationRequest.product).selectinload(Product.reference_numbers),
             selectinload(ReservationRequest.supplier_offer).selectinload(SupplierOffer.supplier),
@@ -783,6 +836,8 @@ def _cancel_reservations(
         if reservation.status in OPEN_RESERVATION_STATUSES:
             reservation.status = "CANCELLED"
             reservation.updated_at = now
+    # A seller's part of an order with nothing left in it is cancelled too.
+    cancelled_items(session, reservations)
     session.commit()
     return [my_reservation_out(reservation) for reservation in reservations]
 
@@ -795,10 +850,11 @@ def cancel_reservation(
     reservation_id: int,
     payload: ReservationCancel,
     session: Annotated[Session, Depends(get_session)],
+    customer: CustomerDep,
 ) -> MyReservationOut:
-    """The buyer cancels one reservation made from this browser."""
+    """The buyer cancels one of their reservations (this browser's or their account's)."""
     return _cancel_reservations(
-        session, payload.session_id, ReservationRequest.id == reservation_id
+        session, payload.session_id, ReservationRequest.id == reservation_id, customer=customer
     )[0]
 
 
@@ -810,9 +866,11 @@ def cancel_basket(
     basket_id: str,
     payload: ReservationCancel,
     session: Annotated[Session, Depends(get_session)],
+    customer: CustomerDep,
 ) -> list[MyReservationOut]:
     """The buyer cancels every open reservation sent from one basket."""
-    return _cancel_reservations(session, payload.session_id, ReservationRequest.basket_id == basket_id)
+    return _cancel_reservations(session, payload.session_id,
+                                ReservationRequest.basket_id == basket_id, customer=customer)
 
 
 @app.get(f"{settings.api_prefix}/suppliers/{{supplier_id}}", response_model=SupplierDetailOut)

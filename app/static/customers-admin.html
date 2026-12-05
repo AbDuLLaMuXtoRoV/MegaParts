@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e2222a'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='900' font-style='italic' font-size='20' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+  <title>Customers · MegaParts</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261207d">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/catalog.css">
+  <link rel="stylesheet" href="/static/delivery-admin.css?v=20261204a">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MEGAPARTS</span></a>
+    <nav class="admin-nav" aria-label="Admin"><a href="/admin/panel">← Panel</a><a href="/admin/catalog">My catalog</a><a href="/admin/search-analytics">Analytics</a><a href="/admin/suppliers">Imports</a><a href="/admin/requests">Requests</a><a href="/admin/delivery">Delivery</a><a href="/admin/customers" aria-current="page">Customers</a><a href="/admin/oem">OEM codes</a><a href="/admin/crossref">Cross-ref</a><a href="/admin/part-names">Part names</a><a href="/admin/vin">VIN</a></nav>
+    <div class="topbar-actions"><button type="button" class="logout-button" data-logout>Log out</button></div>
+  </header>
+  <main class="admin-shell">
+    <h1>Customers</h1>
+    <p id="customers-error" class="error" role="alert" hidden></p>
+    <section id="test-sms" class="admin-panel table-panel" hidden>
+      <div class="panel-heading"><h2>Test SMS</h2><span id="test-sms-count" class="count"></span></div>
+      <p>SMS sign-in is in test mode (SMS_PROVIDER=log): no SMS leave the site. The codes buyers asked for are listed here, newest first, so you can try the sign-in or read a tester their code. Once Eskiz is connected this box goes away.</p>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Phone</th><th>Message</th><th>Asked</th></tr></thead>
+        <tbody id="test-sms-rows"></tbody>
+      </table></div>
+    </section>
+    <section class="admin-panel table-panel">
+      <div class="panel-heading"><h2>Accounts</h2><span id="customer-count" class="count"></span></div>
+      <p>Buyers sign in with a code sent by SMS to their phone (or with Telegram); a ✓ marks a confirmed number. Until real SMS are connected, password login also works. When a buyer forgets the password, check it is really them (the phone they call from, a recent order), reset it here and read them the temporary password once; every login they have ends and they choose a new password on their profile page.</p>
+      <form id="customer-search" class="dl-filters">
+        <label class="field dl-search"><span class="field-label">Name or phone</span><input name="q" type="search" maxlength="100"></label>
+        <button type="submit" class="secondary-button">Search</button>
+      </form>
+      <div class="table-wrap"><table class="text-table">
+        <thead><tr><th>Name</th><th>Phone</th><th>Signed up</th><th>Last login</th><th>Orders</th><th>Password</th></tr></thead>
+        <tbody id="customer-rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <script src="/static/admin-session.js" defer></script>
+  <script src="/static/customers-admin.js?v=20261208a" defer></script>
+</body>
+</html>

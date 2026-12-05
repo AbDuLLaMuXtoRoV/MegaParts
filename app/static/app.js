@@ -13,20 +13,8 @@ const STRINGS = {
     skipToContent: "Asosiy qismga o‘tish",
     pageTitle: "MegaParts — zapchast qayerda bor: ehtiyot qismlar qidiruvi",
     tagline: "Ehtiyot qismlar katalogi",
-    heroEyebrow: "Do‘konlar, servislar va ustalar uchun",
-    heroParts: (n) => `${n} ta detal`,
-    heroModels: (n) => `${n} ta mashina modeli`,
-    heroSections: (n) => `${n} ta bo‘lim`,
-    value1Title: "Raqam bo‘yicha aniq",
-    value1Text: "Artikul, OEM yoki sotuvchi kodini yozing — PT43 va PT 43 bir xil",
-    value2Title: "Kimda bor — bir qidiruvda",
-    value2Text: "Bir nechta sotuvchining qoldig‘i, narxi va yangilangan vaqti",
-    value3Title: "Mosligi ko‘rsatilgan",
-    value3Text: "Mashina, oldi/orqa va chap/o‘ng aralashib ketmaydi",
-    value4Title: "Sotuvchi bilan to‘g‘ridan-to‘g‘ri",
-    value4Text: "Qo‘ng‘iroq, Telegram yoki band qilish — sizning shartlaringiz saqlanadi",
-    popularCarsTitle: "Mashina bo‘yicha tanlash",
-    popularCarsLead: "Mashinangizni bosing — faqat unga mos detallar qoladi.",
+    popularCarsTitle: "Ommabop mashinalar",
+    popularCarsLead: "Mashinangizni bosing — faqat mos detallar qoladi.",
     howTitle: "Qanday ishlaydi",
     how1Title: "Raqam yoki nomni yozing",
     how1Text: "Artikul, OEM raqam, detal nomi yoki mashina — qanday bilsangiz shunday.",
@@ -41,7 +29,7 @@ const STRINGS = {
     footerStaffLogin: "Xodimlar kabineti",
     language: "Til",
     title: "Zapchast kimda borligini toping",
-    subtitle: "Odatdagi sotuvchingizda yo‘q detalni artikul, OEM raqam, nom yoki mashina bo‘yicha qidiring — bir nechta sotuvchining takliflari bir joyda.",
+    subtitle: "Artikul, OEM raqam yoki detal nomini yozing — bir nechta sotuvchining narxi bir joyda.",
     stepCar: "Mashinangiz",
     make: "Marka",
     model: "Model",
@@ -59,7 +47,22 @@ const STRINGS = {
     searchButton: "Qidirish",
     examples: "Masalan:",
     exampleQueries: ["96273708", "kolodka oldi nexia", "Cobalt svecha", "amortizator orqa"],
-    sectionsTitle: "Yoki bo‘limni tanlang",
+    sectionsTitle: "Detal bo‘limlari",
+    tabbarLabel: "Asosiy bo‘limlar",
+    catalog: "Katalog",
+    catalogSections: "Bo‘limlar",
+    catalogWhole: (n) => `Butun bo‘lim (${n})`,
+    catalogForCar: (car) => `Soni ${car} uchun`,
+    allModelsTile: "Barcha modellar",
+    allGenerationsTile: "Barcha avlodlar",
+    carStepsLabel: "Mashinani bosqichma-bosqich tanlash",
+    tabHome: "Bosh sahifa",
+    tabOrders: "Buyurtmalar",
+    tabProfile: "Profil",
+    filtersButton: "Filtrlar",
+    filtersDone: "Tayyor",
+    groupsMore: (n) => `Barcha bo‘limlar (${n})`,
+    groupsLess: "Kamroq ko‘rsatish",
     sectionsLead: "Mashinaning qaysi qismi uchun detal kerak?",
     parts: (n) => `${n} ta detal`,
     comingSoon: "Tez orada",
@@ -73,7 +76,6 @@ const STRINGS = {
     found: (n) => `${n} ta topildi`,
     filterCar: "Mashina",
     filterSection: "Bo‘lim",
-    filterWord: "So‘z",
     remove: (label) => `Olib tashlash: ${label}`,
     startOver: "Boshidan boshlash",
     chooseType: "Detal turini tanlang",
@@ -274,20 +276,8 @@ const STRINGS = {
     skipToContent: "Перейти к содержанию",
     pageTitle: "MegaParts — где есть запчасть: поиск автозапчастей",
     tagline: "Каталог автозапчастей",
-    heroEyebrow: "Для магазинов, сервисов и мастеров",
-    heroParts: (n) => `${n} ${ruPlural(n, "деталь", "детали", "деталей")}`,
-    heroModels: (n) => `${n} ${ruPlural(n, "модель", "модели", "моделей")} машин`,
-    heroSections: (n) => `${n} ${ruPlural(n, "раздел", "раздела", "разделов")}`,
-    value1Title: "Точно по номеру",
-    value1Text: "Артикул, OEM или код продавца — PT43 и PT 43 одно и то же",
-    value2Title: "У кого есть — в одном поиске",
-    value2Text: "Наличие, цена и время обновления у нескольких продавцов",
-    value3Title: "Применимость указана",
-    value3Text: "Машина, перед/зад и лево/право не перепутаются",
-    value4Title: "Напрямую с продавцом",
-    value4Text: "Звонок, Telegram или бронь — ваши условия с продавцом сохраняются",
-    popularCarsTitle: "Выбор по машине",
-    popularCarsLead: "Нажмите на свою машину — останутся только подходящие детали.",
+    popularCarsTitle: "Популярные машины",
+    popularCarsLead: "Нажмите на свою — останутся только подходящие детали.",
     howTitle: "Как это работает",
     how1Title: "Введите номер или название",
     how1Text: "Артикул, OEM-номер, название детали или машина — как вам удобнее.",
@@ -302,7 +292,7 @@ const STRINGS = {
     footerStaffLogin: "Вход для сотрудников",
     language: "Язык",
     title: "Найдите, у кого есть запчасть",
-    subtitle: "Ищите деталь, которой нет у вашего обычного поставщика, по артикулу, OEM-номеру, названию или машине — предложения нескольких продавцов в одном месте.",
+    subtitle: "Введите артикул, OEM-номер или название — цены нескольких продавцов в одном месте.",
     stepCar: "Ваша машина",
     make: "Марка",
     model: "Модель",
@@ -320,7 +310,22 @@ const STRINGS = {
     searchButton: "Найти",
     examples: "Например:",
     exampleQueries: ["96273708", "колодки передние нексия", "Кобальт свеча", "амортизатор задний"],
-    sectionsTitle: "Или выберите раздел",
+    sectionsTitle: "Разделы запчастей",
+    tabbarLabel: "Основные разделы",
+    catalog: "Каталог",
+    catalogSections: "Разделы",
+    catalogWhole: (n) => `Весь раздел (${n})`,
+    catalogForCar: (car) => `Количество для ${car}`,
+    allModelsTile: "Все модели",
+    allGenerationsTile: "Все поколения",
+    carStepsLabel: "Выбор машины по шагам",
+    tabHome: "Главная",
+    tabOrders: "Заказы",
+    tabProfile: "Профиль",
+    filtersButton: "Фильтры",
+    filtersDone: "Готово",
+    groupsMore: (n) => `Все разделы (${n})`,
+    groupsLess: "Свернуть",
     sectionsLead: "Для какой части машины нужна деталь?",
     parts: (n) => `${n} ${ruPlural(n, "деталь", "детали", "деталей")}`,
     comingSoon: "Скоро",
@@ -334,7 +339,6 @@ const STRINGS = {
     found: (n) => `Найдено: ${n}`,
     filterCar: "Машина",
     filterSection: "Раздел",
-    filterWord: "Запрос",
     remove: (label) => `Убрать: ${label}`,
     startOver: "Начать сначала",
     chooseType: "Выберите тип детали",
@@ -535,19 +539,7 @@ const STRINGS = {
     skipToContent: "Skip to main content",
     pageTitle: "MegaParts — where the part is in stock: car parts search",
     tagline: "Car parts catalog",
-    heroEyebrow: "For parts shops, garages and mechanics",
-    heroParts: (n) => `${n} ${n === 1 ? "part" : "parts"}`,
-    heroModels: (n) => `${n} car ${n === 1 ? "model" : "models"}`,
-    heroSections: (n) => `${n} ${n === 1 ? "section" : "sections"}`,
-    value1Title: "Exact by number",
-    value1Text: "Part number, OEM or seller code — PT43 and PT 43 are the same",
-    value2Title: "Who has it — in one search",
-    value2Text: "Stock, price and last update from several sellers",
-    value3Title: "Fit shown",
-    value3Text: "Car, front/rear and left/right are never mixed up",
-    value4Title: "Straight to the seller",
-    value4Text: "Call, Telegram or reserve — your own terms with the seller stay",
-    popularCarsTitle: "Shop by car",
+    popularCarsTitle: "Popular cars",
     popularCarsLead: "Tap your car — only the parts that fit it will remain.",
     howTitle: "How it works",
     how1Title: "Type a number or a name",
@@ -563,7 +555,7 @@ const STRINGS = {
     footerStaffLogin: "Staff sign-in",
     language: "Language",
     title: "Find who has the part",
-    subtitle: "Search for the part your usual supplier doesn’t have — by part number, OEM number, name or car. Offers from several sellers in one place.",
+    subtitle: "Type a part number, OEM number or name — prices from several sellers in one place.",
     stepCar: "Your car",
     make: "Make",
     model: "Model",
@@ -581,7 +573,22 @@ const STRINGS = {
     searchButton: "Search",
     examples: "Try:",
     exampleQueries: ["96273708", "front brake pads nexia", "Cobalt spark plug", "rear shock absorber"],
-    sectionsTitle: "Or choose a section",
+    sectionsTitle: "Part sections",
+    tabbarLabel: "Main sections",
+    catalog: "Catalog",
+    catalogSections: "Sections",
+    catalogWhole: (n) => `Whole section (${n})`,
+    catalogForCar: (car) => `Counts for ${car}`,
+    allModelsTile: "All models",
+    allGenerationsTile: "All generations",
+    carStepsLabel: "Choose the car step by step",
+    tabHome: "Home",
+    tabOrders: "Orders",
+    tabProfile: "Profile",
+    filtersButton: "Filters",
+    filtersDone: "Done",
+    groupsMore: (n) => `All sections (${n})`,
+    groupsLess: "Show fewer",
     sectionsLead: "Which part of the car needs a part?",
     parts: (n) => `${n} ${n === 1 ? "part" : "parts"}`,
     comingSoon: "Coming soon",
@@ -595,7 +602,6 @@ const STRINGS = {
     found: (n) => `${n} found`,
     filterCar: "Car",
     filterSection: "Section",
-    filterWord: "Search",
     remove: (label) => `Remove ${label}`,
     startOver: "Start over",
     chooseType: "Choose the part type",
@@ -872,7 +878,8 @@ Object.assign(STRINGS.uz, {
   navCars: "Mashinalar",
   navAlternatives: "Muqobillar",
   navTogether: "Birga oling",
-  seeSellers: (n) => `Sotuvchilarni ko‘rish (${n})`,
+  otherSellersTitle: (n) => `Shu detal boshqa sotuvchilarda (${n})`,
+  chooseSeller: "Shu sotuvchini tanlash",
   colPart: "Detal",
   colFit: "Mosligi",
   colSellers: "Sotuvchilar",
@@ -1041,7 +1048,8 @@ Object.assign(STRINGS.ru, {
   navCars: "Машины",
   navAlternatives: "Альтернативы",
   navTogether: "Вместе",
-  seeSellers: (n) => `Смотреть продавцов (${n})`,
+  otherSellersTitle: (n) => `Эта деталь у других продавцов (${n})`,
+  chooseSeller: "Выбрать этого продавца",
   colPart: "Деталь",
   colFit: "Применимость",
   colSellers: "Продавцы",
@@ -1210,7 +1218,8 @@ Object.assign(STRINGS.en, {
   navCars: "Cars",
   navAlternatives: "Alternatives",
   navTogether: "Bought together",
-  seeSellers: (n) => `See sellers (${n})`,
+  otherSellersTitle: (n) => `This part at other sellers (${n})`,
+  chooseSeller: "Choose this seller",
   colPart: "Part",
   colFit: "Fit",
   colSellers: "Sellers",
@@ -1446,6 +1455,7 @@ function el(tag, attributes = {}, children = []) {
     if (value === undefined || value === null || value === false) return;
     if (key === "class") node.className = value;
     else if (key === "text") node.textContent = value;
+    else if (key === "html") node.innerHTML = value;  // only the site's own fixed icons
     else if (key === "onclick") node.addEventListener("click", value);
     else node.setAttribute(key, value === true ? "" : value);
   });
@@ -1537,6 +1547,22 @@ async function loadCarGroups() {
   } catch { /* fall back to catalog-wide counts */ }
 }
 
+const GROUPS_SHOWN = 8;
+let groupsOpen = false;
+function renderGroupsMore() {
+  const more = $("#groups-more");
+  const hidden = groupsAll.length - GROUPS_SHOWN;
+  more.hidden = hidden <= 0;
+  groupGrid.classList.toggle("is-collapsed", hidden > 0 && !groupsOpen);
+  more.textContent = groupsOpen ? t("groupsLess") : t("groupsMore", groupsAll.length);
+  more.setAttribute("aria-expanded", String(groupsOpen));
+}
+$("#groups-more").addEventListener("click", () => {
+  groupsOpen = !groupsOpen;
+  renderGroupsMore();
+  if (groupsOpen) groupGrid.children[GROUPS_SHOWN]?.focus();
+});
+
 function renderGroups() {
   const counts = carCounts();
   const totals = countsOf(groupsAll);
@@ -1548,39 +1574,10 @@ function renderGroups() {
     tile.querySelector(".group-count").textContent = count ? t("parts", count) : totals.get(group.id) ? t("noneForCar") : t("comingSoon");
     return tile;
   }));
-  renderHeroStats();
+  renderGroupsMore();
   renderPopularCars();
   renderJobCards();
-}
-
-// The catalog's real size, counted from what is loaded; the numbers count up the first time.
-let heroStatsKey = "";
-let heroStatsCounted = false;
-const countUp = (node, target) => {
-  const started = performance.now();
-  const step = (now) => {
-    const progress = Math.min(1, (now - started) / 1100);
-    node.textContent = formatNumber(Math.round(target * (1 - (1 - progress) ** 3)));
-    if (progress < 1) requestAnimationFrame(step);
-  };
-  node.textContent = formatNumber(0);
-  requestAnimationFrame(step);
-};
-function renderHeroStats() {
-  const parts = groupsAll.reduce((sum, group) => sum + group.part_count, 0);
-  const models = new Set(vehicles.map((vehicle) => `${vehicle.make}|${vehicle.model}`)).size;
-  const sections = groupsAll.filter((group) => group.part_count).length;
-  const stats = [[parts, "heroParts"], [models, "heroModels"], [sections, "heroSections"]].filter(([count]) => count);
-  const statsKey = `${lang}|${stats.join("|")}`;
-  if (statsKey === heroStatsKey) return;
-  heroStatsKey = statsKey;
-  const animate = stats.length && !heroStatsCounted && !reducedMotion;
-  if (stats.length) heroStatsCounted = true;
-  $("#hero-stats").replaceChildren(...stats.map(([count, key]) => {
-    const number = el("strong", { text: formatNumber(count) });
-    if (animate) countUp(number, count);
-    return el("li", {}, [number, ` ${t(key, count).replace(/^\S+\s/, "")}`]);
-  }));
+  renderCatalogMenu();
 }
 
 const CAR_ICON = '<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 17.5v-4.2l5-1.3 5.5-5.5h15.5l7 5.5 7.5 1.4 1.5 4.1"/><circle cx="13" cy="18" r="3.2"/><circle cx="36" cy="18" r="3.2"/><path d="M16.5 18h16M13 12h23"/></svg>';
@@ -1987,6 +1984,7 @@ function renderGarage() {
   renderGarageChips();
   renderQuickCars();
   renderVin();
+  renderCarSteps();
 }
 
 function renderGarageChips() {
@@ -2019,6 +2017,92 @@ function renderQuickCars() {
       const [make, model] = key.split("|");
       return el("button", { type: "button", class: "car-tile", title: `${make} ${model}`, text: model, onclick: () => setCar({ make, model }) });
     }),
+  );
+}
+
+// The car in steps, as tiles: make, then model, then generation when there is more than one.
+// One tap per step; the last step closes the panel. The hidden selects stay in step for the code
+// that reads them.
+const carSteps = $("#car-steps");
+let carStep = null; // null: the step that follows from the car chosen so far
+const tileText = (text) => text.replace(/^—\s*|\s*—$/g, "");
+const cleanGeneration = (text) => vehicleLabel(text || "").replace(/^[—-]\s*·\s*/, "").trim();
+const generationsOf = (make, model) => vehicles.filter((vehicle) => vehicle.make === make && vehicle.model === model);
+
+function autoCarStep() {
+  if (!car.make) return "make";
+  if (!car.model) return "model";
+  return generationsOf(car.make, car.model).length > 1 ? "generation" : "model";
+}
+
+async function chooseCarStep(next, done) {
+  if (done) {
+    carStep = null;
+    setCarPanel(false);
+    $("#car-toggle").focus({ preventScroll: true });
+  } else {
+    carStep = next.model ? "generation" : "model";
+  }
+  await setCar(next, { refining: true });
+  if (!done) carSteps.querySelector(".choice-tile")?.focus({ preventScroll: true });
+}
+
+function choiceTile(label, count, active, onclick, extra = "") {
+  return el("button", { type: "button", class: `choice-tile${active ? " is-active" : ""}${extra}`, "aria-pressed": String(active), onclick }, [
+    el("span", { class: "choice-name", text: label }),
+    count === null ? null : el("span", { class: "choice-count", text: countLabel(count) || t("comingSoon") }),
+  ]);
+}
+
+function renderCarSteps() {
+  if (!vehicles.length) { carSteps.replaceChildren(); return; }
+  const step = carStep || autoCarStep();
+  const generations = car.model ? generationsOf(car.make, car.model) : [];
+  const generation = generations.find((vehicle) => vehicle.id === car.vehicle_id);
+  const steps = [
+    { id: "make", label: t("make"), value: car.make, ready: true },
+    { id: "model", label: t("model"), value: car.model ? vehicleLabel(car.model) : car.make ? tileText(t("allModels")) : "", ready: Boolean(car.make) },
+  ];
+  if (generations.length > 1) {
+    steps.push({ id: "generation", label: tileText(t("generation")).replace(/\s*\(.*\)$/, ""), value: generation ? cleanGeneration(generation.generation) : "", ready: true });
+  }
+  const track = el("div", { class: "step-track", role: "group", "aria-label": t("carStepsLabel") }, steps.map((entry, index) => el("button", {
+    type: "button",
+    class: `step-chip${entry.id === step ? " is-current" : ""}${entry.value && entry.id !== step ? " is-done" : ""}`,
+    "aria-current": entry.id === step ? "step" : null,
+    disabled: !entry.ready,
+    onclick: () => { carStep = entry.id; renderCarSteps(); carSteps.querySelector(".choice-tile")?.focus({ preventScroll: true }); },
+  }, [
+    el("span", { class: "step-num", "aria-hidden": "true", html: entry.value && entry.id !== step ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : String(index + 1) }),
+    el("span", { class: "step-text" }, [
+      el("span", { class: "step-name", text: entry.label }),
+      entry.value ? el("span", { class: "step-value", text: entry.value }) : null,
+    ]),
+  ])));
+
+  let tiles = [];
+  if (step === "make") {
+    tiles = [...carPickerCounts.makes.entries()].sort((a, b) => b[1] - a[1]).map(([make, count]) => choiceTile(make, count, car.make === make,
+      () => chooseCarStep({ make }, false)));
+  } else if (step === "model") {
+    const models = [...modelCounts().entries()].sort((a, b) => b[1] - a[1]);
+    tiles = [
+      choiceTile(tileText(t("allModels")), carPickerCounts.makes.get(car.make), !car.model, () => chooseCarStep({ make: car.make }, true), " is-all"),
+      ...models.map(([model, count]) => choiceTile(vehicleLabel(model), count, car.model === model,
+        () => chooseCarStep({ make: car.make, model }, generationsOf(car.make, model).length < 2))),
+    ];
+  } else {
+    tiles = [
+      choiceTile(tileText(t("allGenerations")), carPickerCounts.models.get(`${car.make}|${car.model}`), !car.vehicle_id,
+        () => chooseCarStep({ make: car.make, model: car.model, vin: car.vin }, true), " is-all"),
+      ...generations.map((vehicle) => choiceTile(cleanGeneration(vehicle.generation) || "—", vehicle.part_count, car.vehicle_id === vehicle.id,
+        () => chooseCarStep({ make: car.make, model: car.model, vehicle_id: vehicle.id, vin: car.vin }, true))),
+    ];
+  }
+  carSteps.replaceChildren(
+    track,
+    el("div", { class: `choice-grid is-${step}` }, tiles),
+    hasCar() ? el("div", { class: "step-foot" }, [el("button", { type: "button", class: "link-button", text: t("clearCar"), onclick: () => { carStep = null; setCar({}); } })]) : null,
   );
 }
 
@@ -2331,8 +2415,13 @@ carGeneration.addEventListener("change", () => setCar(
 ));
 carClear.addEventListener("click", () => setCar({}));
 
-// Off the home page the car picker folds into a button above the results.
+// The car picker folds into a button under the search; it opens as a panel.
 function setCarPanel(open) {
+  if (open && !$("#finder").classList.contains("is-car-open")) {
+    carStep = null;
+    renderCarSteps();
+    setCatalogOpen(false);
+  }
   $("#finder").classList.toggle("is-car-open", open);
   $("#car-toggle").setAttribute("aria-expanded", String(open));
 }
@@ -2349,32 +2438,137 @@ document.addEventListener("keydown", (event) => {
 // "click outside closes it" rule above would shut the panel straight away.
 function openCarPicker(event) {
   event?.stopPropagation();
-  if (document.body.classList.contains("view-home")) {
-    $("#step-car-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-  } else {
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-    setCarPanel(true);
-  }
-  makePicker.button.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  setCarPanel(true);
+  (carSteps.querySelector(".choice-tile.is-active") || carSteps.querySelector(".choice-tile"))?.focus({ preventScroll: true });
 }
 document.querySelectorAll('a[href="#step-car-title"]').forEach((link) => link.addEventListener("click", (event) => {
   event.preventDefault();
   openCarPicker(event);
 }));
 
+// ---------- The catalog menu: sections on the left, their part types beside them ----------
+
+const catalogButton = $("#catalog-button");
+const catalogMenu = $("#catalog-menu");
+let catalogGroup = null;   // the section whose types are shown
+let catalogPane = "groups"; // phones show one pane at a time
+
+function setCatalogOpen(open) {
+  if (open === !catalogMenu.hidden) return;
+  catalogMenu.hidden = !open;
+  catalogButton.setAttribute("aria-expanded", String(open));
+  document.body.classList.toggle("catalog-open", open);
+  $('.tab[data-tab="catalog"]')?.setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  setCarPanel(false);
+  const current = categoryIndex.get(state.category)?.group;
+  catalogGroup = current?.id || catalogGroup || groupsAll[0]?.id || null;
+  catalogPane = "groups";
+  renderCatalogMenu();
+  (catalogMenu.querySelector(".catalog-group.is-active") || catalogMenu.querySelector("button"))?.focus({ preventScroll: true });
+}
+
+function openCatalogPart(category) {
+  setCatalogOpen(false);
+  navigate({ query: "", category });
+}
+
+function renderCatalogMenu() {
+  if (catalogMenu.hidden) return;
+  if (!groupsAll.length) {
+    catalogMenu.replaceChildren(el("div", { class: "catalog-inner" }, [el("p", { class: "muted catalog-empty", text: t("loading") })]));
+    return;
+  }
+  const counts = carCounts();
+  const group = groupsAll.find((entry) => entry.id === catalogGroup) || groupsAll[0];
+  const groupList = el("div", { class: "catalog-groups" }, [
+    hasCar() ? el("p", { class: "catalog-car" }, [el("span", { class: "check", "aria-hidden": "true", text: "✓" }), t("catalogForCar", carLabel())]) : null,
+    ...groupsAll.map((entry) => {
+      const count = counts.get(entry.id) || 0;
+      const node = el("button", {
+        type: "button",
+        class: `catalog-group${entry.id === group.id ? " is-active" : ""}${count ? "" : " is-empty"}`,
+        "aria-expanded": String(entry.id === group.id && catalogPane === "types"),
+        onclick: () => { catalogGroup = entry.id; catalogPane = "types"; renderCatalogMenu(); catalogMenu.querySelector(".catalog-type, .catalog-whole")?.focus({ preventScroll: true }); },
+      });
+      node.innerHTML = `<span class="catalog-icon">${icon(entry.id)}</span><span class="catalog-group-text"><span class="catalog-group-name"></span><span class="catalog-group-count"></span></span><svg class="catalog-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+      node.querySelector(".catalog-group-name").textContent = localName(entry);
+      node.querySelector(".catalog-group-count").textContent = count ? t("parts", count) : t("noneForCar");
+      // A mouse resting on a section shows its types, as menus on shopping sites do.
+      node.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse" || catalogGroup === entry.id) return;
+        catalogGroup = entry.id;
+        catalogMenu.querySelectorAll(".catalog-group").forEach((other) => other.classList.toggle("is-active", other === node));
+        renderCatalogTypes();
+      });
+      return node;
+    }),
+  ]);
+  const types = el("div", { class: "catalog-types" });
+  catalogMenu.replaceChildren(el("div", { class: `catalog-inner is-${catalogPane}` }, [groupList, types]));
+  renderCatalogTypes();
+}
+
+function renderCatalogTypes() {
+  const holder = catalogMenu.querySelector(".catalog-types");
+  const group = groupsAll.find((entry) => entry.id === catalogGroup) || groupsAll[0];
+  if (!holder || !group) return;
+  const counts = carCounts();
+  const total = counts.get(group.id) || 0;
+  const types = [...group.types].sort((a, b) => (counts.get(b.id) ? 1 : 0) - (counts.get(a.id) ? 1 : 0));
+  holder.replaceChildren(
+    el("div", { class: "catalog-types-head" }, [
+      el("button", { type: "button", class: "catalog-back", onclick: () => { catalogPane = "groups"; renderCatalogMenu(); catalogMenu.querySelector(".catalog-group.is-active")?.focus({ preventScroll: true }); } }, [
+        el("span", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>' }), t("catalogSections"),
+      ]),
+      el("h2", { class: "catalog-title", text: localName(group) }),
+      el("button", { type: "button", class: "catalog-whole", text: t("catalogWhole", total), onclick: () => openCatalogPart(group.id) }),
+    ]),
+    el("ul", { class: "catalog-type-list" }, types.map((type) => {
+      const count = counts.get(type.id) || 0;
+      return el("li", {}, [el("button", { type: "button", class: `catalog-type${count ? "" : " is-empty"}`, onclick: () => openCatalogPart(type.id) }, [
+        el("span", { class: "catalog-type-name", text: localName(type) }),
+        el("span", { class: "catalog-type-count", text: count ? formatNumber(count) : "—" }),
+      ])]);
+    })),
+  );
+}
+
+catalogButton.addEventListener("click", () => setCatalogOpen(catalogMenu.hidden));
+document.addEventListener("click", (event) => {
+  if (catalogMenu.hidden) return;
+  const path = event.composedPath();
+  if (!path.includes(catalogMenu) && !path.includes(catalogButton) && !path.includes($('.tab[data-tab="catalog"]'))) setCatalogOpen(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || catalogMenu.hidden) return;
+  setCatalogOpen(false);
+  catalogButton.focus();
+});
+window.addEventListener("popstate", () => setCatalogOpen(false));
+
 // ---------- Views ----------
 
+const TAB_OF = { "browse-view": "home", "basket-view": "basket", "reservations-view": "orders", "order-view": "orders", "account-view": "account" };
 const showOnly = (element) => {
   if (element !== detailView) document.title = t("pageTitle");
   // The full welcome area is for the home page; other views get a compact top.
   document.body.classList.toggle("view-home", element === browseView);
-  [browseView, loading, errorBox, resultsView, detailView, reservationsView, basketView, jobView, sellersView, sellView]
-    .forEach((node) => { node.hidden = node !== element; });
+  if (element !== loading) {
+    document.querySelectorAll(".tab").forEach((tab) => {
+      if (tab.dataset.tab === TAB_OF[element.id]) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
+  }
+  [browseView, loading, errorBox, resultsView, detailView, reservationsView, basketView, jobView, sellersView, sellView, $("#order-view"), $("#account-view")]
+    .forEach((node) => { if (node) node.hidden = node !== element; });
 };
 
 // A part lives at /part/{id}, the address search engines index; the search stays in ?q=.
-const urlFor = (product) => {
+const urlFor = (product, offer = null) => {
   const params = new URLSearchParams();
+  if (product && offer) params.set("offer", String(offer));
   if (state.query) params.set("q", state.query);
   if (state.category) params.set("cat", state.category);
   if (state.all && !state.query && !state.category) params.set("all", "1");
@@ -2456,10 +2650,7 @@ function renderActiveFilters() {
   ]);
   if (hasCar() && lastResponse?.vehicle_filter) chips.push(chip(t("filterCar"), carLabel(), () => setCar({})));
   if (state.category) chips.push(chip(t("filterSection"), localName(lookupCategory(state.category)) || state.category, () => navigate({ category: "" })));
-  if (state.query) chips.push(chip(t("filterWord"), state.query, () => navigate({ query: "" })));
-  if (state.query || state.category) {
-    chips.push(el("button", { type: "button", class: "link-button", text: t("startOver"), onclick: () => showHome() }));
-  }
+  if (chips.length > 1) chips.push(el("button", { type: "button", class: "link-button", text: t("startOver"), onclick: () => showHome() }));
   activeFilters.replaceChildren(...chips);
   activeFilters.hidden = !chips.length;
 }
@@ -2573,6 +2764,7 @@ function renderResults() {
   renderActiveFilters();
   renderTypeFilter();
   renderShopFilters();
+  renderFiltersButton();
   $("#results-layout").classList.toggle("no-side", !typeFilter.childElementCount && shopFilters.hidden);
   renderSpelling();
   const knownSlot = $("#catalogue-part");
@@ -2582,7 +2774,7 @@ function renderResults() {
   results.replaceChildren();
   renderLayoutToggle();
   $("#layout-toggle").hidden = !data.total;
-  const table = resultsLayout === "table" && data.items.length;
+  const table = resultsLayout === "table" && data.items.length && !phoneQuery.matches;
   results.classList.toggle("is-table", Boolean(table));
   if (table) {
     // Similar (RELATED) parts stay below the matches, under their own heading.
@@ -2760,7 +2952,8 @@ async function openFromResults(item) {
   if (currentEventId) {
     try { await postJson(`/api/search-events/${currentEventId}/click`, { product_id: item.id }); } catch { /* analytics only */ }
   }
-  openProduct(item.id);
+  // A card is one seller's part: the part page opens on that seller.
+  openProduct(item.id, true, item.offer_id || null);
 }
 
 // Shops and mechanics compare many parts at once: number, part, brand, fit, sellers, stock, price.
@@ -2815,7 +3008,7 @@ function resultCard(item) {
   const oem = oemNumbers(item);
   const other = oem.length ? null : otherNumber(item);
   const chip = (label, value, extra = "") => el("span", { class: `meta-chip${extra}` }, [el("span", { class: "meta-label", text: label }), value]);
-  return el("article", { class: "result-card", onclick: () => openFromResults(item) }, [
+  const card = el("article", { class: "result-card", tabindex: "0", role: "link", onclick: () => openFromResults(item) }, [
     el("div", { class: "result-head" }, [
       partThumb(item.category),
       el("div", { class: "result-head-text" }, [
@@ -2844,18 +3037,23 @@ function resultCard(item) {
         el("div", { class: `result-price${price.known ? "" : " is-unknown"}`, text: price.text }),
         el("div", { class: `stock stock-${stock.tone}`, text: stock.text }),
       ]),
-      offers.length ? el("span", { class: "result-offers", text: t("offerCount", offers.length) }) : null,
-      el("button", { type: "button", class: "details-button", text: `${t("details")} →` }),
+      offers.length > 1 ? el("span", { class: "result-offers", text: t("offerCount", offers.length) }) : null,
+      el("span", { class: "result-go", "aria-hidden": "true", html: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>' }),
     ]),
   ]);
+  card.addEventListener("keydown", (event) => { if (event.key === "Enter") openFromResults(item); });
+  return card;
 }
 
 // ---------- Product detail ----------
 
-async function openProduct(id, push = true) {
+// The seller whose part the page shows; the other sellers of the same part are listed apart.
+let detailOfferId = null;
+async function openProduct(id, push = true, offerId = null) {
+  detailOfferId = offerId ? Number(offerId) : null;
   showOnly(loading);
   scrollToContent();
-  if (push) history.pushState(null, "", urlFor(id));
+  if (push) history.pushState(null, "", urlFor(id, detailOfferId));
   try {
     // With the car, alternatives and job parts are the ones that fit it.
     const response = await fetch(`/api/v1/products/${encodeURIComponent(id)}?${carParams(new URLSearchParams())}`);
@@ -3160,7 +3358,6 @@ function offerNode(offer, item) {
   ]);
 }
 
-let offersObserver = null;
 function renderDetail() {
   const item = lastDetail;
   currentProductId = item.id;
@@ -3199,25 +3396,45 @@ function renderDetail() {
     ])
     : null;
 
+  // One column per make, a line per model, as in a parts catalogue; the buyer's car is marked.
+  const isMine = (vehicle) => hasCar() && car.make === vehicle.make && (!car.model || car.model === vehicle.model)
+    && (!car.vehicle_id || car.vehicle_id === vehicle.id);
   const fitmentLine = (fitment) => {
     const place = [fitment.position, fitment.side].filter(meaningful).map((value) => t(value) || value).join(" · ");
-    return el("div", { class: "fitment" }, [
-      el("span", { text: vehicleLabel([fitment.vehicle.make, fitment.vehicle.model, fitment.vehicle.generation].filter(Boolean).join(" · ")) }),
+    const generation = cleanGeneration(fitment.vehicle.generation);
+    const mine = isMine(fitment.vehicle);
+    return el("li", { class: `fitment${mine ? " is-mine" : ""}` }, [
+      el("span", { class: "fitment-model" }, [
+        vehicleLabel(fitment.vehicle.model || ""),
+        mine ? el("span", { class: "fitment-yours", text: t("stepCar") }) : null,
+      ]),
+      generation ? el("span", { class: "fitment-note", text: generation }) : null,
       place ? el("span", { class: "fitment-note", text: place }) : null,
       fitment.condition_note ? el("span", { class: "fitment-note", text: `${t("fitCondition")}: ${noteLabel(fitment.condition_note)}` }) : null,
     ]);
   };
   // Several sellers can list the same car; it is shown once.
   const fitments = [...new Map(item.vehicle_fitments.map((fitment) => [fitment.vehicle.id, fitment])).values()];
+  const byMake = new Map();
+  fitments.forEach((fitment) => {
+    const make = fitment.vehicle.make || "—";
+    byMake.set(make, [...(byMake.get(make) || []), fitment]);
+  });
   const cars = item.universal
-    ? [el("div", { class: "fitment is-match", text: t("fitsAll") })]
+    ? [el("div", { class: "fitment-all", text: t("fitsAll") })]
     : fitments.length
-      ? fitments.map(fitmentLine)
+      ? [...byMake.entries()].map(([make, list]) => el("div", { class: "fit-make" }, [
+        el("h4", { class: "fit-make-name", text: make }),
+        el("ul", { class: "fit-models" }, list.map(fitmentLine)),
+      ]))
       : [el("p", { class: "muted", text: t("fitsUnknown") })];
 
   // The buyer's favourite sellers first; otherwise the server's order (in stock, reliable).
-  const offerItems = [...(item.offers || item.supplier_offers)]
+  const allOffers = [...(item.offers || item.supplier_offers)]
     .sort((a, b) => Number(favSellers.has(b.supplier.id)) - Number(favSellers.has(a.supplier.id)));
+  const chosen = allOffers.find((offer) => offer.id === detailOfferId) || allOffers[0];
+  const offerItems = chosen ? [chosen] : [];
+  const otherOffers = allOffers.filter((offer) => offer !== chosen);
   const alternatives = relatedSection(t("alternativesTitle"), item.alternatives);
   const together = relatedSection(t("completeJobTitle"), item.complete_the_job);
   if (alternatives) alternatives.id = "detail-alternatives";
@@ -3261,11 +3478,11 @@ function renderDetail() {
 
   const main = el("article", { class: "detail-main" }, [
     qualityChoices(item),
-    askSellerBox(item, offerItems),
     facts.length ? el("div", { class: "facts" }, facts) : null,
     el("section", { class: "detail-section", id: "detail-numbers" }, [el("h3", { text: t("referenceNumbers") }), el("div", { class: "reference-list" }, references), analogList]),
     el("section", { class: "detail-section", id: "detail-cars" }, [el("h3", { text: t("fitments") }), el("div", { class: "fitment-list" }, cars)]),
     fitFeedback(item),
+    askSellerBox(item, offerItems),
     alternatives,
     together,
     currentEventId && pilotMode ? feedbackPanel() : null,
@@ -3275,17 +3492,22 @@ function renderDetail() {
     el("h3", { text: t("sellers", offerItems.length) }),
     ...offerItems.map((offer) => offerNode(offer, item)),
     offerItems.length ? null : el("p", { class: "muted", text: t("noOffers") }),
+    otherOffers.length ? el("section", { class: "other-sellers" }, [
+      el("h4", { text: t("otherSellersTitle", otherOffers.length) }),
+      ...otherOffers.map((offer) => el("button", {
+        type: "button",
+        class: "other-seller",
+        "aria-label": `${t("chooseSeller")}: ${supplierLabel(offer.supplier)}`,
+        onclick: () => openProduct(item.id, true, offer.id),
+      }, [
+        el("strong", { text: supplierLabel(offer.supplier) }),
+        el("span", { class: "muted", text: [offer.price != null ? formatPrice(offer.price, offer.currency) : t("priceOnRequest"), stockSummary([offer]).text].join(" · ") }),
+        el("span", { class: "other-seller-go", "aria-hidden": "true", text: "→" }),
+      ])),
+    ]) : null,
   ]);
 
-  // On phones the sellers come after the whole description: a button jumps there until they show.
-  const jump = offerItems.length ? el("button", { type: "button", class: "offers-jump", onclick: () => goTo("detail-offers") }, [t("seeSellers", offerItems.length), el("span", { "aria-hidden": "true", text: " ↓" })]) : null;
-  offersObserver?.disconnect();
-  if (jump && "IntersectionObserver" in window) {
-    offersObserver = new IntersectionObserver(([entry]) => jump.classList.toggle("is-hidden", entry.isIntersecting), { threshold: 0.02 });
-    offersObserver.observe(offers);
-  }
-
-  fill(detailView, back, top, el("div", { class: "detail-shell" }, [main, offers]), jump);
+  fill(detailView, back, top, el("div", { class: "detail-shell" }, [main, offers]));
   document.title = `${productName(item)} — MegaParts`;
   showOnly(detailView);
 }
@@ -3314,6 +3536,7 @@ async function showReservations(push = true) {
     const response = await fetch(`/api/v1/reservations?session_id=${encodeURIComponent(pilotSessionId)}`);
     if (!response.ok) throw new Error(t("searchUnavailable"));
     myReservations = await response.json();
+    if (window.loadOrders) await loadOrders();
     renderReservations();
   } catch (error) {
     errorBox.textContent = error.message;
@@ -3415,10 +3638,12 @@ function statusSteps(status) {
 }
 
 function renderReservations() {
-  // Reservations sent together from the basket stay together.
+  // Reservations sent together from the basket stay together; those in an order show there.
   const groups = [];
   const byBasket = new Map();
-  myReservations.forEach((reservation) => {
+  const inOrders = window.orderedReservationIds ? orderedReservationIds() : new Set();
+  const loose = myReservations.filter((reservation) => !inOrders.has(reservation.id));
+  loose.forEach((reservation) => {
     if (!reservation.basket_id) {
       groups.push([reservation]);
       return;
@@ -3429,10 +3654,12 @@ function renderReservations() {
     }
     byBasket.get(reservation.basket_id).push(reservation);
   });
-  reservationsView.replaceChildren(
+  fill(
+    reservationsView,
     el("button", { type: "button", class: "back secondary-button", text: t("back"), onclick: () => showHome() }),
     el("h2", { class: "page-title", text: t("myReservations") }),
-    myReservations.length
+    window.ordersSection ? ordersSection() : null,
+    loose.length
       ? el("div", { class: "reservation-list" }, groups.map((group) => {
         if (group.length === 1) return reservationCard(group[0]);
         const stillOpen = group.filter((reservation) => OPEN_STATUSES.includes(reservation.status));
@@ -3444,7 +3671,7 @@ function renderReservations() {
           ...group.map(reservationCard),
         ]);
       }))
-      : emptyState(t("noReservations")),
+      : (typeof myOrders !== "undefined" && myOrders.length ? null : emptyState(t("noReservations"))),
   );
   showOnly(reservationsView);
 }
@@ -3504,8 +3731,10 @@ function qualityChoices(item) {
 
 // ---------- Search filters: quality, brand, order ----------
 
+const sortHolder = $("#results-sort");
 function renderShopFilters() {
   shopFilters.replaceChildren();
+  sortHolder.replaceChildren();
   const data = lastResponse;
   const rows = [];
   const grades = QUALITY_ORDER.filter((grade) => data.quality_counts?.[grade]);
@@ -3535,12 +3764,44 @@ function renderShopFilters() {
     ]);
     select.value = state.sort;
     select.addEventListener("change", () => navigate({ brand: state.brand, quality: state.quality, sort: select.value }));
-    rows.push(el("div", { class: "filter-group sort-group" }, [el("span", { class: "filter-group-label", text: t("sortLabel") }), select]));
+    sortHolder.replaceChildren(el("span", { class: "sort-label", text: t("sortLabel") }), select);
     enhanceSelect(select);
   }
+  sortHolder.hidden = data.total <= 1;
   shopFilters.append(...rows);
   shopFilters.hidden = !rows.length;
 }
+
+// On a phone the quality, brand and sort filters wait behind one button and open as a sheet
+// from the bottom; choosing one shows the results and closes it.
+const phoneQuery = window.matchMedia("(max-width: 760px)");
+const filtersToggle = $("#filters-toggle");
+function setFiltersOpen(open) {
+  document.body.classList.toggle("filters-open", open);
+  filtersToggle.setAttribute("aria-expanded", String(open));
+  if (open) shopFilters.querySelector("button, select")?.focus({ preventScroll: true });
+}
+function renderFiltersButton() {
+  setFiltersOpen(false);
+  filtersToggle.hidden = shopFilters.hidden;
+  const active = [state.quality, state.brand].filter(Boolean).length;
+  fill(filtersToggle, el("span", { class: "filters-icon", html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>' }), t("filtersButton"),
+    active ? el("span", { class: "filters-count", text: String(active) }) : null);
+  shopFilters.prepend(el("div", { class: "sheet-head" }, [
+    el("strong", { text: t("filtersButton") }),
+    el("button", { type: "button", class: "secondary-button", text: t("filtersDone"), onclick: () => { setFiltersOpen(false); filtersToggle.focus(); } }),
+  ]));
+}
+filtersToggle.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setFiltersOpen(!document.body.classList.contains("filters-open"));
+});
+document.addEventListener("click", (event) => {
+  if (document.body.classList.contains("filters-open") && !shopFilters.contains(event.target)) setFiltersOpen(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.body.classList.contains("filters-open")) { setFiltersOpen(false); filtersToggle.focus(); }
+});
 
 // ---------- Favourite sellers ----------
 
@@ -3564,8 +3825,9 @@ const inBasket = (offerId) => basket.some((entry) => entry.offer_id === offerId)
 
 function renderBasketButton() {
   const button = $("#basket-button");
-  button.querySelector(".basket-count").textContent = basket.length ? String(basket.length) : "";
+  document.querySelectorAll(".basket-count").forEach((count) => { count.textContent = basket.length ? String(basket.length) : ""; });
   button.setAttribute("aria-label", t("basketButton", basket.length));
+  $('.tab[data-tab="basket"]')?.setAttribute("aria-label", t("basketButton", basket.length));
 }
 
 function saveBasket() {
@@ -3821,18 +4083,20 @@ function renderBasket() {
       el("button", { type: "button", class: "secondary-button", text: t("undo"), onclick: undoRemoval }),
     ]) : null,
     entries.length ? el("p", { class: "muted basket-lead", text: t("basketLead") }) : emptyState(t("basketEmpty")),
-    ...[...groups.values()].map(({ supplier, entries: lines }) => el("section", { class: "basket-seller" }, [
+    // Wide screens: the parts on the left, the total and checkout beside them.
+    el("div", { class: "basket-layout" }, [
+    el("div", { class: "basket-items" }, [...groups.values()].map(({ supplier, entries: lines }) => el("section", { class: "basket-seller" }, [
       supplier ? el("h3", { text: t("basketSeller", supplierLabel(supplier)) }) : null,
       supplier ? sellerTrust(supplier) : null,
       ...lines.map((entry) => basketLine(entry, editable)),
-    ])),
+    ]))),
     available.length ? el("div", { class: "basket-summary" }, [
       el("div", { class: "basket-total" }, [
         el("span", { text: t("basketTotal") }),
         el("strong", { text: [...totals.entries()].map(([currency, sum]) => formatPrice(sum, currency)).join(" + ") || "—" }),
       ]),
       unpriced ? el("p", { class: "muted", text: t("basketTotalNote") }) : null,
-      editable ? basketReserveForm(entries) : el("button", {
+      editable ? (window.checkoutForm ? checkoutForm(entries) : basketReserveForm(entries)) : el("button", {
         type: "button",
         class: "primary-button",
         text: t("sharedListAdd"),
@@ -3854,6 +4118,7 @@ function renderBasket() {
         },
       }) : null,
     ]) : null,
+    ]),
   );
   showOnly(basketView);
 }
@@ -4287,6 +4552,7 @@ function applyLanguage() {
   if (!jobView.hidden && currentJobId) showJob(currentJobId, false);
   if (!sellersView.hidden) renderSellers();
   if (!sellView.hidden) showSell(false);
+  document.dispatchEvent(new Event("megaparts:language"));
 }
 
 document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => {
@@ -4317,18 +4583,28 @@ function applyUrl() {
   const partPath = location.pathname.match(/^\/part\/([^/]+)$/);
   const product = partPath ? decodeURIComponent(partPath[1]) : params.get("product");
   const view = params.get("view");
-  if (product) openProduct(product, false);
+  if (product) openProduct(product, false, params.get("offer"));
   else if (view === "reservations") showReservations(false);
   else if (view === "basket") showBasket(false, params.get("list") ? decodeList(params.get("list")) : null);
   else if (view === "job" && params.get("job")) showJob(params.get("job"), false);
   else if (view === "sellers") showSellers(false);
   else if (view === "sell") showSell(false);
+  else if (view === "order" && params.get("number") && window.showOrder) showOrder(params.get("number"), false);
+  else if (view === "account" && window.showAccount) showAccount(false);
   else if (lastResponse && lastResponseUrl === urlFor()) renderResults();
   else if (state.query || state.category || (state.all && hasCar())) runSearch({ push: false });
   else showHome(false);
 }
 
 window.addEventListener("popstate", applyUrl);
+
+document.querySelectorAll(".tab[data-proxy]").forEach((tab) => tab.addEventListener("click", () => $(tab.dataset.proxy).click()));
+$('.tab[data-tab="home"]').addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  showHome();
+  window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+});
 
 applyLanguage();
 Promise.all([

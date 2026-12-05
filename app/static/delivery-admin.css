@@ -1,0 +1,45 @@
+/* Admin -> Delivery (delivery-admin.js). */
+.dl-provider { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--blue-soft); color: var(--blue-ink); font-weight: 650; }
+.dl-filters { margin: 1rem 0; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.dl-filters .field { min-width: 10rem; }
+.dl-search { flex: 1 1 16rem; }
+.dl-orders { display: grid; gap: 1rem; }
+.dl-order { padding: 1rem; display: grid; gap: .6rem; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--white); }
+.dl-order h3 { margin: 0; font-size: 1.1rem; }
+.dl-order p { margin: .15rem 0 0; }
+.dl-muted { color: var(--muted); }
+.dl-warn { color: var(--red-dark); font-weight: 650; }
+.dl-info { display: grid; gap: .2rem; min-width: 14rem; }
+.dl-items { margin: 0; padding-left: 1rem; }
+.dl-change { display: grid; gap: .4rem; min-width: 12rem; }
+.dl-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+.dl-status { display: inline-block; padding: .15rem .55rem; border-radius: 999px; background: var(--blue-soft); color: var(--blue-ink); font-weight: 750; white-space: nowrap; }
+.dl-status.is-ready_for_pickup, .dl-status.is-ready_for_courier, .dl-status.is-arriving { background: var(--green-soft); color: var(--green); }
+.dl-status.is-collected, .dl-status.is-delivered { background: var(--paper); color: var(--ink-soft); }
+.dl-status.is-cancelled, .dl-status.is-pickup_delayed, .dl-status.is-delivery_failed { background: var(--red-soft); color: var(--red-dark); }
+.dl-inline { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; font-weight: 600; }
+.dl-schedule { margin-top: 1rem; display: grid; gap: 1.1rem; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem; }
+.dl-weekdays { display: flex; flex-wrap: wrap; gap: .35rem .8rem; }
+.dl-slots, .dl-closed-list { display: grid; gap: .5rem; margin-bottom: .5rem; }
+.dl-slot, .dl-closed { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .55rem .7rem; border-radius: 10px; background: var(--surface-2); }
+.dl-slot input[type=time], .dl-closed input { width: auto; flex: 0 0 auto; min-height: 2.5rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 8px; }
+.dl-closed input[type=text] { flex: 1 1 14rem; }
+.dl-schedule button, .dl-schedule .secondary-button, .dl-schedule .primary-button { width: auto; justify-self: start; align-self: flex-start; }
+.dl-schedule .field > .secondary-button { margin-top: .2rem; }
+.dl-change .secondary-button { width: auto; }
+.dl-preview { margin-top: 1.2rem; }
+.dl-preview h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.dl-days { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .3rem 1rem; list-style: none; }
+.dl-suppliers { margin-top: 1rem; display: grid; gap: .6rem; }
+.dl-supplier { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--white); }
+.dl-supplier > summary { padding: .85rem 1rem; cursor: pointer; }
+.dl-supplier-body { padding: 0 1rem 1rem; display: grid; gap: .8rem; }
+.dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.dl-row > input, .dl-link input { min-height: 2.6rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 8px; min-width: min(26rem, 100%); }
+.dl-link { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.dl-place { padding: .6rem .8rem; border-radius: 10px; background: var(--surface-2); }
+.dl-place > summary { cursor: pointer; font-weight: 650; }
+.dl-location-form { margin-top: .7rem; display: grid; gap: .7rem; }
+.dl-location-form .primary-button { justify-self: start; }
+.dl-temp { font-family: var(--mono); font-size: 1.05rem; }

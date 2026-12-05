@@ -61,8 +61,8 @@ def my_reservation_out(reservation: ReservationRequest) -> MyReservationOut:
         reference_numbers=[ref.number for ref in reservation.product.reference_numbers
                            if ref.brand is None],
         supplier=supplier_summary(offer.supplier),
-        price=offer.price,
-        currency=offer.currency,
+        price=reservation.unit_price if reservation.unit_price is not None else offer.price,
+        currency=reservation.currency or offer.currency,
         basket_id=reservation.basket_id,
     )
 

@@ -416,6 +416,77 @@ review, plus the search words customers type.
   (`POST /api/v1/seller-applications`, listed for staff at `/admin/requests`).
 - The home page has a FAQ with schema.org `FAQPage`, `Organization` and `WebSite` data.
 
+## Delivery and self-pickup
+
+`app/fulfillment.py`. At checkout the buyer chooses, for the whole basket or seller by seller,
+**delivery** (a courier brings it) or **pickup** (they collect it from each seller). The
+basket becomes an order (`MP-000123`) split into one part per seller, each with its own
+status and history, so one seller can be ready while another is still preparing. An order is
+complete only when every part is delivered, collected or cancelled.
+
+- **Delivery:** name, phone, address (region, district, street, building, apartment,
+  landmark), a day from a calendar and a time window, a note for the courier. Days come from
+  the schedule in Admin → Delivery: preparation time, courier days, time windows, closed days
+  and holidays. The day is the buyer's wish until the courier service confirms it. Courier
+  services sit behind `app/delivery_providers.py`; today a mock books instantly, and Noor is
+  wired but waits for its API documentation (`docs/noor-integration.md`). A delivery the
+  service refuses or cannot receive keeps the order and is sent again from admin.
+- **Pickup:** each seller's place (sellers may have several: `pickup_locations`), its hours,
+  phone and directions; a map (Leaflet + OpenStreetMap) of the places still to visit with the
+  shortest visiting order (straight-line distances, shown as such) and one link that opens the
+  whole route in Google Maps. A seller with no place set up shows its own address.
+- **Tracking:** `/?view=order&number=…` shows every seller's part with a progress bar, its
+  items, place or delivery details and history; buyers can cancel a part until it has left
+  the seller and change the address or day until a courier has it. Status changes appear as
+  updates in "My orders" (a badge on the button); `NOTIFIERS` takes Telegram, SMS or e-mail
+  senders once the site has them.
+- **Sellers** get a private link (`/seller/{token}`, no account; issued in admin, a new one
+  stops the old) listing only their own parts, where they mark ready, delayed or collected.
+- **Staff** (`/admin/delivery`): every order by seller part, filtered by method, status or
+  search; any status can be set to correct one; deliveries resent or their tracking refreshed;
+  the delivery schedule and fee; sellers' pickup places, hours and links; the log of calls
+  from the courier service (`POST /api/v1/delivery/webhooks/{provider}`, signed).
+- The reservations in a part follow it (ready, completed, cancelled), so seller reliability
+  and the staff requests page stay right.
+
+## Customer accounts
+
+`app/accounts.py`. Buyers sign up and log in with their phone number (+998…) and a password
+(at least 8 characters, stored as a scrypt hash). The login is a signed HttpOnly cookie
+(`megaparts_customer`, 30 days, signed with `SESSION_SECRET`). An account keeps:
+
+- **orders and reservations on every device**: what a browser ordered before logging in moves
+  into the account at the first login there; logged in, a phone sees the computer's orders;
+- **name, phone and delivery addresses**, filled in at checkout ("save this address");
+- **cars and favourite sellers**, synced between devices (`PUT /api/v1/account/preferences`);
+- a **profile page** (`/?view=account`): details, addresses, cars, favourites, password,
+  log out, log out on all devices (and a password change ends every other login).
+
+Wrong passwords are throttled per phone and per address. Phones are not confirmed yet:
+`phone_verified` and `app/sms.py` wait for an SMS service (e.g. Eskiz.uz). Until then staff
+reset a forgotten password in **Admin → Customers** (`/admin/customers`), which shows a
+one-time temporary password and ends the buyer's logins.
+
+### Log in with Telegram
+
+`app/telegram_login.py`. "Telegram orqali kirish" opens the site's bot; the buyer presses
+Start, the first time shares their phone with Telegram's button (so the phone is confirmed,
+and an account with that phone, made with a password, gets Telegram linked instead of a
+second account), and types the 6-digit code the bot sends on the site. The code typed back
+is what stops a login link sent by someone else from logging anyone in; codes are hashed,
+last 10 minutes, and five wrong ones end the login.
+
+Make a bot in @BotFather and set, in `.env`:
+
+```bash
+TELEGRAM_BOT_TOKEN=123456:ABC…      # from @BotFather; stays on the server
+TELEGRAM_BOT_USERNAME=MegaPartsBot  # without the @
+```
+
+The server reads the bot's messages itself (long polling), so it works on any address,
+the demo's changing links included; one server process should run it. Without the token the
+button is hidden.
+
 ## Public demo (Render + Neon)
 
 The demo runs on Render's free web service with a free Neon Postgres database (Render's own
