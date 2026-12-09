@@ -135,6 +135,8 @@ from app.sms_login import router as sms_login_router
 from app.supplier_import import import_supplier_workbook
 from app.telegram_login import router as telegram_login_router
 from app.telegram_login import start_listener as start_telegram_listener
+from app.tg_app import pages_router as tg_pages_router
+from app.tg_app import router as tg_router
 from app.vin import router as vin_router
 from app.vin_cars import admin_router as vin_admin_router
 from app.vin_cars import router as vin_car_router
@@ -170,6 +172,8 @@ app.include_router(vin_paid_admin_router)
 app.include_router(fulfillment_router)
 app.include_router(accounts_router)
 app.include_router(telegram_login_router)
+app.include_router(tg_router)
+app.include_router(tg_pages_router)
 app.include_router(sms_login_router)
 app.include_router(sms_login_admin_router)
 app.include_router(accounts_admin_router)

@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     telegram_bot_username: str = ""  # without the @
     # The server listens to the bot itself (long polling); off in tests.
     telegram_polling: bool = True
+    # The site's https address, for the bot's buttons that open the Telegram app (/tg).
+    # Empty on Render, which gives its own; start-demo.ps1 sets the tunnel's link.
+    public_url: str = ""
     # Sign in with an SMS code (app/sms.py, app/sms_login.py): "" off, "log" test mode
     # (codes shown to staff, nothing sent), "eskiz" real SMS. With real SMS, passwords are off.
     sms_provider: str = ""

@@ -27,3 +27,18 @@ def admin_login(client: TestClient) -> None:
 def no_sms(monkeypatch):
     """SMS sign-in is off unless a test switches it on, whatever the local .env says."""
     monkeypatch.setattr(settings, "sms_provider", "")
+
+
+@pytest.fixture(autouse=True)
+def no_telegram(monkeypatch):
+    """Tests never reach the real bot from the local .env: no listener, no token, no https
+    address, and bot messages are kept in a list instead of sent."""
+    from app import tg_app
+
+    monkeypatch.setattr(settings, "telegram_polling", False)
+    monkeypatch.setattr(settings, "telegram_bot_token", "")
+    monkeypatch.setattr(settings, "public_url", "")
+    monkeypatch.delenv("RENDER_EXTERNAL_URL", raising=False)
+    sent: list = []
+    monkeypatch.setattr(tg_app, "dispatch", sent.extend)
+    return sent

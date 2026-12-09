@@ -208,6 +208,7 @@ def create_basket(session: Session, payload: BasketCreate, customer=None) -> Bas
     order = None
     if payload.fulfillment is not None:
         from app.fulfillment import FulfillmentError, book_delivery, create_order
+        from app.tg_app import order_placed
 
         session.flush()
         try:
@@ -216,6 +217,7 @@ def create_basket(session: Session, payload: BasketCreate, customer=None) -> Bas
         except FulfillmentError as error:
             session.rollback()
             raise HTTPException(status_code=422, detail={"code": error.code, "message": str(error)}) from error
+        order_placed(session, order)  # a receipt in the bot, sent once this is saved
     session.commit()
     if order is not None:
         # The order is saved first: a courier service that fails or is down loses nothing.

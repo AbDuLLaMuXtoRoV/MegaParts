@@ -43,6 +43,8 @@ from app.models import (
 )
 from app.schemas import AddressIn
 from app.sms import real_sms, sms_login_on
+from app.tg_webapp import HEADER as TG_HEADER
+from app.tg_webapp import telegram_user
 
 settings = get_settings()
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -138,7 +140,18 @@ def customer_from_cookie(session: Session, cookie: str | None, now: float | None
 
 
 def current_customer(request: Request, session: SessionDep) -> Customer | None:
-    """The logged-in buyer, or None (a dependency for any endpoint)."""
+    """The logged-in buyer, or None (a dependency for any endpoint).
+
+    The Telegram app (/tg) proves who it is with Telegram's signed data in a header instead,
+    which works where a cookie may not (Telegram on the web shows apps in a frame). Then it
+    is the buyer whose Telegram that is, or nobody when that Telegram has no account yet.
+    """
+    init_data = request.headers.get(TG_HEADER)
+    if init_data:
+        user = telegram_user(init_data)
+        if user is None:
+            return None
+        return session.scalar(select(Customer).where(Customer.telegram_id == user["id"]))
     return customer_from_cookie(session, request.cookies.get(COOKIE))
 
 

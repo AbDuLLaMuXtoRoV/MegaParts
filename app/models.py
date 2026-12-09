@@ -21,6 +21,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import false as sa_false
+from sqlalchemy import true as sa_true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 BIGINT_PK = BigInteger().with_variant(Integer, "sqlite")
@@ -1409,6 +1410,9 @@ class Customer(Base):
     phone_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
     telegram_username: Mapped[str | None] = mapped_column(String(64))
+    # Order news in the bot (app/tg_app.py), and the language the bot writes in (uz, ru, en).
+    telegram_notify: Mapped[bool] = mapped_column(Boolean, default=True, server_default=sa_true())
+    language: Mapped[str | None] = mapped_column(String(5))
     # Raised by "log out everywhere" and a password change: older logins stop working.
     session_version: Mapped[int] = mapped_column(Integer, default=1)
     # The buyer's cars and favourite sellers, the same on every device.

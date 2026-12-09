@@ -47,6 +47,8 @@ from app.accounts import (
 )
 from app.config import get_settings
 from app.models import Customer, TelegramLogin
+from app.tg_app import app_button, language_of
+from app.tg_webapp import public_url
 
 settings = get_settings()
 log = logging.getLogger("megaparts.telegram")
@@ -65,6 +67,10 @@ TEXT = {
         "bad_phone": "Bu raqamni o‘qib bo‘lmadi. MegaParts bilan bog‘laning.",
         "start_on_site": "Kirish uchun saytda «Telegram orqali kirish» tugmasini bosing.",
         "code": "MegaParts’ga kirish kodi: {code}\n\nUni saytdagi oynaga yozing. Kod 10 daqiqa amal qiladi.\n⚠️ Kodni hech kimga bermang: MegaParts xodimlari uni so‘ramaydi.",
+        "welcome": "Assalomu alaykum! Bu MegaParts — avtoehtiyot qismlar bozori.\n\nKabinetda buyurtmalaringiz holati, sotuvchilar manzili va telefoni, mashinalaringiz va manzillaringiz. Buyurtma o‘zgarsa, shu yerga xabar keladi.",
+        "open_app": "🧰 Kabinetni ochish",
+        "linked": "Tayyor, {name}! Telefon raqamingiz tasdiqlandi va Telegram MegaParts akkauntingizga ulandi.",
+        "menu": "Kabinet",
     },
     "ru": {
         "expired": "Ссылка для входа устарела или уже использована. Нажмите «Войти через Telegram» на сайте ещё раз.",
@@ -76,6 +82,10 @@ TEXT = {
         "bad_phone": "Не удалось прочитать номер. Свяжитесь с MegaParts.",
         "start_on_site": "Чтобы войти, нажмите на сайте «Войти через Telegram».",
         "code": "Код для входа в MegaParts: {code}\n\nВведите его на сайте. Код действует 10 минут.\n⚠️ Никому не сообщайте код: сотрудники MegaParts его не спрашивают.",
+        "welcome": "Здравствуйте! Это MegaParts — маркетплейс автозапчастей.\n\nВ кабинете: статус заказов, адреса и телефоны продавцов, ваши машины и адреса. Когда заказ меняется, сообщение придёт сюда.",
+        "open_app": "🧰 Открыть кабинет",
+        "linked": "Готово, {name}! Номер подтверждён, Telegram привязан к вашему аккаунту MegaParts.",
+        "menu": "Кабинет",
     },
 }
 
@@ -113,6 +123,15 @@ def _send_code(session: Session, login: TelegramLogin, customer: Customer, chat_
     send(chat_id, _text(language, "code", code=code), {"remove_keyboard": True})
 
 
+def _welcome(chat_id: int, language: str | None, send: Send) -> None:
+    """/start or any message: what the bot is for, with the button that opens the cabinet."""
+    keyboard = app_button(_text(language, "open_app"))
+    if keyboard is None:  # the site has no https address yet: the old way in
+        send(chat_id, _text(language, "start_on_site"), None)
+        return
+    send(chat_id, _text(language, "welcome"), keyboard)
+
+
 def handle_update(session: Session, update: dict, send: Send) -> None:
     """One message to the bot: /start with a login, or the shared phone number."""
     message = update.get("message") or {}
@@ -126,8 +145,11 @@ def handle_update(session: Session, update: dict, send: Send) -> None:
     if text.startswith("/start"):
         token = text.removeprefix("/start").strip()[:64]
         login = session.get(TelegramLogin, token) if token else None
+        if not token:
+            _welcome(chat_id, language, send)
+            return
         if login is None or login.status not in ("PENDING", "CODE_SENT") or _expired(login):
-            send(chat_id, _text(language, "start_on_site" if not token else "expired"), None)
+            send(chat_id, _text(language, "expired"), None)
             return
         if login.telegram_id is not None and login.telegram_id != telegram_id:
             send(chat_id, _text(language, "other"), None)
@@ -154,9 +176,8 @@ def handle_update(session: Session, update: dict, send: Send) -> None:
             select(TelegramLogin).where(TelegramLogin.telegram_id == telegram_id,
                                         TelegramLogin.status == "PENDING")
             .order_by(TelegramLogin.created_at.desc()))
-        if login is None or _expired(login):
-            send(chat_id, _text(language, "expired"), {"remove_keyboard": True})
-            return
+        if login is not None and _expired(login):
+            login = None
         raw = str(contact.get("phone_number") or "")
         phone = normalize_phone(raw if raw.startswith("+") else f"+{raw}")
         if phone is None:
@@ -175,10 +196,20 @@ def handle_update(session: Session, update: dict, send: Send) -> None:
         customer.telegram_username = sender.get("username")
         customer.phone_verified = True  # Telegram vouches the number is theirs
         session.flush()
-        _send_code(session, login, customer, chat_id, language, send)
+        if login is not None:
+            _send_code(session, login, customer, chat_id, language, send)
+            return
+        # No site login waiting: the phone was shared to open the cabinet (app/tg_app.py).
+        if customer.language is None:
+            customer.language = language_of(language)
+        session.commit()
+        keyboard = app_button(_text(language, "open_app"))
+        if keyboard is None:
+            keyboard = {"remove_keyboard": True}
+        send(chat_id, _text(language, "linked", name=customer.name), keyboard)
         return
 
-    send(chat_id, _text(language, "start_on_site"), None)
+    _welcome(chat_id, language, send)
 
 
 # ---------- The site's side ----------
@@ -264,6 +295,21 @@ def _send(chat_id: int, text: str, keyboard: dict | None) -> None:
         log.warning("Telegram sendMessage failed: %s", error)
 
 
+def set_menu_button() -> None:
+    """The button beside the chat's text box opens the cabinet (/tg). Without an https
+    address it goes back to Telegram's default, so no old demo link stays on it."""
+    base = public_url()
+    button = ({"type": "web_app", "text": _text("uz", "menu"), "web_app": {"url": f"{base}/tg"}}
+              if base else {"type": "default"})
+    try:
+        _call("setChatMenuButton", {"menu_button": button}, timeout=15)
+        _call("setMyCommands", {"commands": [{"command": "start", "description": "MegaParts kabineti"}]}, timeout=15)
+        _call("setMyCommands", {"commands": [{"command": "start", "description": "Кабинет MegaParts"}],
+                                "language_code": "ru"}, timeout=15)
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        log.warning("Telegram menu button not set: %s", error)
+
+
 class BotListener:
     """Reads the bot's messages with long polling, in a background thread."""
 
@@ -278,6 +324,7 @@ class BotListener:
             _call("deleteWebhook", {}, timeout=15)
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             log.warning("Telegram deleteWebhook failed: %s", error)
+        set_menu_button()
         while not self.stop.is_set():
             try:
                 answer = _call("getUpdates", {"timeout": 25, "offset": offset,

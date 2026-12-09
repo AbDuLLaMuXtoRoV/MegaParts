@@ -438,8 +438,8 @@ complete only when every part is delivered, collected or cancelled.
 - **Tracking:** `/?view=order&number=…` shows every seller's part with a progress bar, its
   items, place or delivery details and history; buyers can cancel a part until it has left
   the seller and change the address or day until a courier has it. Status changes appear as
-  updates in "My orders" (a badge on the button); `NOTIFIERS` takes Telegram, SMS or e-mail
-  senders once the site has them.
+  updates in "My orders" (a badge on the button), and in the bot for buyers with Telegram
+  (`NOTIFIERS`; an SMS or e-mail sender goes there too).
 - **Sellers** get a private link (`/seller/{token}`, no account; issued in admin, a new one
   stops the old) listing only their own parts, where they mark ready, delayed or collected.
 - **Staff** (`/admin/delivery`): every order by seller part, filtered by method, status or
@@ -486,6 +486,28 @@ TELEGRAM_BOT_USERNAME=MegaPartsBot  # without the @
 The server reads the bot's messages itself (long polling), so it works on any address,
 the demo's changing links included; one server process should run it. Without the token the
 button is hidden.
+
+### The cabinet inside Telegram
+
+`app/tg_app.py`, `app/static/tg.html`. The bot's menu button ("Kabinet") and its messages open
+`/tg`, a Telegram Mini App: the buyer's active and finished orders, each seller's part with
+its status, items, place, directions, call and message buttons, cancelling, the route across
+sellers; their profile (name, confirmed phone, addresses, cars, favourite sellers), order
+news on or off, language (uz, ru, en), and help. Search and the catalog open the site in the
+same window, already signed in.
+
+- **Who it is:** Telegram signs the data it gives the app with the bot's token; the page sends
+  it in the `X-Telegram-Init-Data` header and the server checks it (`app/tg_webapp.py`, valid
+  for a day). The site's own endpoints then answer for the account with that Telegram.
+- **First time:** the app asks Telegram for the phone; the bot links it to the account with
+  that phone (signed up on the site) or makes one. Older Telegram apps get the bot's
+  share-phone button in the chat instead.
+- **Order news:** each status change, and a new order, is sent to the bot after it is saved,
+  in the background, with a button that opens the order. Buyers switch it off in the app.
+- **Address:** `PUBLIC_URL` is the site's https address for those buttons (Telegram opens
+  apps over https only). Render's own address is used there; `start-demo.ps1` sets the
+  tunnel's link and restarts the website when the link changes. The menu button is set
+  when the server starts.
 
 ## Public demo (Render + Neon)
 

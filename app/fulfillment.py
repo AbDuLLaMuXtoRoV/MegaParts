@@ -60,6 +60,7 @@ from app.models import (
 )
 from app.schemas import AddressIn, FulfillmentIn
 from app.seller_auth import SellerDep
+from app.tg_app import TelegramNotifier
 
 settings = get_settings()
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -377,8 +378,9 @@ class WebsiteNotifier:
                                          created_at=datetime.now(UTC)))
 
 
-# Add a Telegram, SMS or e-mail notifier here (same `send`) once the site has that channel.
-NOTIFIERS = [WebsiteNotifier()]
+# The site's orders page, and the bot for buyers with Telegram (app/tg_app.py). An SMS or
+# e-mail notifier goes here too (same `send`).
+NOTIFIERS = [WebsiteNotifier(), TelegramNotifier()]
 
 
 def notify(session: Session, order: CustomerOrder, group: FulfillmentGroup, status: str) -> None:
